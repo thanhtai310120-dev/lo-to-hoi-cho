@@ -1,5 +1,9 @@
 # Lô Tô – Hội Chợ Việt Nam
 
+**Chơi ngay:** https://thanhtai310120-dev.github.io/lo-to-hoi-cho/
+
+Bản này chạy trên GitHub Pages (tự build mỗi lần đẩy mã lên nhánh `main`) và dùng dự án Supabase `lo-to-hoi-cho`. Khóa trong `.env.production` là khóa publishable, được phép công khai.
+
 Game lô tô chạy trên trình duyệt: chơi một mình, chơi chung một máy, hoặc mở phòng online cho cả nhóm, mỗi người mua nhiều vé, tối đa 50 vé một phòng. Vé in đủ 60 số, có máy chơi cùng (biết dò vé và lên tiếng), có MC hô 60 câu vần bằng tiếng Việt.
 
 - [Kiến trúc và các quyết định kỹ thuật](docs/KIEN_TRUC.md)

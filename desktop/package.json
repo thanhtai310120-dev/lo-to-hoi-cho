@@ -1,0 +1,43 @@
+{
+  "name": "lo-to-hoi-cho",
+  "productName": "Lo To Hoi Cho",
+  "version": "1.0.0",
+  "description": "Lô Tô – Hội Chợ Việt Nam",
+  "author": "Lo To Hoi Cho",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "web": "npm --prefix .. run build && node -e \"const f=require('fs');f.rmSync('web',{recursive:true,force:true});f.cpSync('../dist','web',{recursive:true})\"",
+    "start": "npm run web && electron .",
+    "win": "npm run web && electron-builder --win portable --x64",
+    "mac": "npm run web && electron-builder --mac dmg"
+  },
+  "build": {
+    "appId": "vn.lotohoicho.game",
+    "files": [
+      "main.cjs",
+      "web/**/*"
+    ],
+    "electronLanguages": [
+      "vi",
+      "en-US"
+    ],
+    "directories": {
+      "output": "out"
+    },
+    "win": {
+      "icon": "icon.png"
+    },
+    "mac": {
+      "icon": "icon.png",
+      "category": "public.app-category.games"
+    },
+    "portable": {
+      "artifactName": "Lo-To-Hoi-Cho-Windows.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

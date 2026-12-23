@@ -1,0 +1,58 @@
+/**
+ * Máy chủ thử cục bộ nói cùng giao thức với Supabase: auth ẩn danh, REST (PostgREST thật), Realtime postgres_changes (giả lập).
+ * Cần: scripts/testdb.sh đã chạy và lệnh postgrest (biến POSTGREST). Chỉ dùng để kiểm thử.
+ */
+import http from 'node:http'
+import { createHmac } from 'node:crypto'
+import { spawn } from 'node:child_process'
+import { writeFileSync } from 'node:fs'
+import pg from 'pg'
+import { WebSocketServer } from 'ws'
+
+const SECRET = 'loto-test-secret-at-least-32-characters-long', DB = 'postgres://postgres@127.0.0.1:54329/loto'
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
+const jwt = (p) => { const b = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(p)}`; return `${b}.${createHmac('sha256', SECRET).update(b).digest('base64url')}` }
+const conf = '/tmp/loto-postgrest.conf'
+writeFileSync(conf, `db-uri="postgres://authenticator:test@127.0.0.1:54329/loto"\ndb-schemas="public"\ndb-anon-role="anon"\njwt-secret="${SECRET}"\nserver-port=54330\ndb-pool=20\nlog-level="crit"\n`)
+const rest = spawn(process.env.POSTGREST ?? 'postgrest', [conf], { stdio: 'inherit' }); process.on('exit', () => rest.kill())
+
+const db = new pg.Client(DB); await db.connect()
+await db.query(`create or replace function public._notify() returns trigger language plpgsql as $$ begin perform pg_notify('rooms', json_build_object('id', new.id, 'version', new.version)::text); return new; end $$;
+  drop trigger if exists _n on public.rooms; create trigger _n after update on public.rooms for each row execute function public._notify(); listen rooms`)
+const stats = { rpc: {}, pushes: 0 }, subs = new Set(); let realtime = true
+
+const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' }
+const server = http.createServer(async (q, r) => {
+  if (q.method === 'OPTIONS') return r.writeHead(204, cors).end()
+  const json = (o, s = 200) => r.writeHead(s, { ...cors, 'content-type': 'application/json' }).end(JSON.stringify(o))
+  if (q.url.startsWith('/auth/v1/')) {
+    const id = (await db.query('insert into auth.users default values returning id')).rows[0].id, exp = Math.floor(Date.now() / 1000) + 3600
+    const user = { id, aud: 'authenticated', role: 'authenticated', is_anonymous: true, app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() }
+    return json({ access_token: jwt({ sub: id, role: 'authenticated', aud: 'authenticated', exp }), token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'x', user })
+  }
+  if (q.url === '/_stats') return json(stats)
+  if (q.url === '/_realtime/off') { realtime = false; for (const s of subs) s.ws.terminate(); return json({}) }
+  if (q.url === '/_realtime/on') { realtime = true; return json({}) }
+  if (q.url.startsWith('/rest/v1/')) {
+    const path = q.url.replace('/rest/v1', ''), fn = path.split('/').pop(); stats.rpc[fn] = (stats.rpc[fn] ?? 0) + 1
+    const p = http.request({ host: '127.0.0.1', port: 54330, path, method: q.method, headers: q.headers }, (x) => { const h = { ...x.headers, ...cors }; r.writeHead(x.statusCode, h); x.pipe(r) })
+    p.on('error', (e) => json({ message: String(e) }, 502)); return q.pipe(p)
+  }
+  json({ message: 'not found' }, 404)
+})
+const wss = new WebSocketServer({ noServer: true })
+server.on('upgrade', (q, s, h) => { if (!realtime) return s.destroy(); wss.handleUpgrade(q, s, h, (ws) => {
+  const v2 = q.url.includes('vsn=2'), send = (join_ref, ref, topic, event, payload) => ws.send(JSON.stringify(v2 ? [join_ref, ref, topic, event, payload] : { join_ref, ref, topic, event, payload }))
+  ws.on('message', (m) => {
+    const x = JSON.parse(m), [jr, ref, topic, event, payload] = v2 ? x : [x.join_ref, x.ref, x.topic, x.event, x.payload]
+    if (event === 'phx_join') {
+      const ch = (payload.config?.postgres_changes ?? []).map((c, i) => ({ ...c, id: i + 1 }))
+      const sub = { ws, room: ch[0]?.filter?.split('eq.')[1], push: (d) => send(jr, null, topic, 'postgres_changes', { ids: ch.map((c) => c.id), data: { type: 'UPDATE', schema: 'public', table: 'rooms', commit_timestamp: new Date().toISOString(), errors: null, columns: [{ name: 'id', type: 'uuid' }, { name: 'version', type: 'int8' }], record: d, old_record: { id: d.id } } }) }
+      subs.add(sub); ws.on('close', () => subs.delete(sub))
+      send(jr, ref, topic, 'phx_reply', { status: 'ok', response: { postgres_changes: ch } })
+      send(jr, null, topic, 'system', { status: 'ok', channel: topic, extension: 'postgres_changes', message: 'Subscribed to PostgreSQL' })
+    } else send(jr, ref, topic, 'phx_reply', { status: 'ok', response: {} })
+  })
+}) })
+db.on('notification', (n) => { const d = JSON.parse(n.payload); for (const s of subs) if (s.room === d.id) { stats.pushes++; s.push(d) } })
+server.listen(54321, () => console.log('fake supabase ready'))

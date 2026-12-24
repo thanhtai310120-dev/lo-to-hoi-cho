@@ -53,6 +53,19 @@ describe('Xì Dzách', () => {
   })
 })
 
+describe('Xì Dzách: người chơi tự dằn', () => {
+  it('quắc hay đủ 21 vẫn chờ người chơi tự bấm Dằn', () => {
+    const E = ENGINES.xidach, rng = seeded(4)
+    let s = E.start([{ id: 'a', name: 'A', bot: false, chips: 1000 }, { id: 'b', name: 'B', bot: false, chips: 1000 }], E.defaults, null, 0, rng)
+    s = { ...s, hands: [C('K♠ 9♥'), C('10♠ 7♥')], stood: [false, false], dealer: C('10♦ 7♣'), turn: 0, over: false, deck: [C('5♦')[0], ...s.deck] }
+    s = E.act(s, 0, { hit: true }, 1, rng)
+    expect(s.turn).toBe(0); expect(s.stood[0]).toBe(false)
+    expect(() => E.act(s, 0, { hit: true }, 2, rng)).toThrow('QUAC')
+    s = E.act(s, 0, { stand: true }, 3, rng); expect(s.turn).toBe(1)
+    expect(JSON.stringify(E.view(s, 1))).not.toContain('Quắc')
+  })
+})
+
 describe('Bài Cào', () => {
   it('nút và ba tiên', () => {
     expect(baTien(C('J♠ Q♥ K♦'))).toBe(true); expect(points(C('9♠ 9♥ A♦'))).toBe(9); expect(points(C('10♠ J♥ K♦'))).toBe(0)

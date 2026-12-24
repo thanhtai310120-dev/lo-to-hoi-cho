@@ -31,7 +31,7 @@ export function XiDachBoard({ v: raw, me, act, now, busy }: BoardProps) {
         <div className="py-1"><CardRow cards={mine} size="min(84px, calc((100vw - 48px) / 5.2))" overlap={0.25} /></div>
         {myTurn ? <div className="flex gap-2">
           <button className="btn btn-soft flex-1" disabled={busy || t < 16} onClick={() => act({ stand: true })}>{t < 16 ? 'Chưa đủ 16 nút' : 'Dằn'}</button>
-          <button className="btn btn-gold flex-[1.4]" disabled={busy} onClick={() => act({ hit: true })}>Rút thêm</button>
+          <button className="btn btn-gold flex-[1.4]" disabled={busy || mine.length >= 5 || t > 21} onClick={() => act({ hit: true })}>{mine.length >= 5 ? 'Đủ 5 lá' : t > 21 ? 'Đã quắc' : 'Rút thêm'}</button>
         </div> : <p className="grid min-h-12 place-items-center rounded-xl bg-black/25 text-sm font-semibold">
           {v.over ? 'Ván sau tự bắt đầu' : v.stood[me] ? (kindOf(mine) === 'xiban' || kindOf(mine) === 'xidach' ? 'Bài đẹp, chờ lật bài' : 'Bạn đã dằn, chờ nhà cái') : v.turn >= 0 ? `Chờ ${v.seats[v.turn].name} rút` : 'Chờ nhà cái'}
         </p>}

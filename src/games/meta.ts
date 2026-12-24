@@ -18,7 +18,7 @@ export const META: Record<GameId, Meta> = {
     id: 'xidach', title: 'Xì Dzách', blurb: 'Rút bài sao cho gần 21 nút nhất, đấu với nhà cái. 1 đến 7 người.', color: '#7B2CBF', seats: [1, 7],
     fields: [{ key: 'bet', label: 'Tiền cược mỗi ván', min: 5, max: 500, step: 5, unit: 'xu' }, { key: 'turnSec', label: 'Thời gian mỗi lượt', min: 10, max: 90, step: 5, unit: 'giây' }],
     rules: [
-      'Máy giữ cái. Mỗi người được chia 2 lá, lần lượt rút thêm hoặc dằn (dừng). Tối đa 5 lá.',
+      'Máy giữ cái. Mỗi người được chia 2 lá, lần lượt rút thêm hoặc dằn (dừng). Tối đa 5 lá. Bạn luôn tự bấm Dằn, kể cả khi đã quắc: không ai dằn hộ và người khác không biết bạn quắc cho tới lúc lật bài.',
       'Lá 2 đến 10 tính theo số, J Q K là 10 nút. A: khi có 2 lá thì là 10 hoặc 11, từ 3 lá trở lên thì là 1 hoặc 10 (tự chọn cách có lợi nhất).',
       'Phải đủ 16 nút mới được dằn. Quá 21 nút là quắc (thua), nhưng nếu nhà cái cũng quắc thì hòa.',
       'Bài đặc biệt từ lớn xuống: Xì bàn (2 lá A) ăn gấp 3, Xì dách (A với 10, J, Q hoặc K) ăn gấp 2, Ngũ linh (5 lá không quá 21) ăn gấp 2. Nhà cái có bài này thì người chơi đền theo đúng mức đó.',

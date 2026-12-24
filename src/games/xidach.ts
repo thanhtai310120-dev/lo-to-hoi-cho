@@ -59,8 +59,9 @@ function settle(s: XDState, now: number): XDState {
 }
 function hit(s: XDState, seat: number, now: number): XDState {
   const card = s.deck[0], hands = s.hands.map((h, i) => (i === seat ? [...h, card] : h)), h = hands[seat]
-  let x: XDState = { ...s, deck: s.deck.slice(1), hands }
-  if (h.length >= 5 || total(h) >= 21) { x = { ...x, stood: x.stood.map((v, i) => v || i === seat) }; return nextTurn(say(x, `${s.seats[seat].name} rút đủ.`), seat + 1, now) }
+  const x: XDState = { ...s, deck: s.deck.slice(1), hands }
+  // Máy rút đủ 5 lá thì tự dằn. Người thật luôn tự bấm Dằn, kể cả khi đã quắc (không ai dằn hộ, người khác cũng không biết).
+  if (s.seats[seat].bot && (h.length >= 5 || total(h) >= 21)) return stand(x, seat, now)
   return { ...x, turnStart: now, due: now + (s.seats[seat].bot ? BOT_MS() : Number(s.settings.turnSec) * 1000) }
 }
 function stand(s: XDState, seat: number, now: number): XDState {
@@ -87,7 +88,11 @@ export const xidach: Engine<XDState, XDMove> = {
   act(s, seat, move, now) {
     if (s.over) throw new Illegal('OVER')
     if (seat !== s.turn) throw new Illegal('NOT_YOUR_TURN')
-    if ('hit' in move) return hit(s, seat, now)
+    if ('hit' in move) {
+      if (s.hands[seat].length >= 5) throw new Illegal('MAX_5')
+      if (total(s.hands[seat]) > 21) throw new Illegal('QUAC')
+      return hit(s, seat, now)
+    }
     if (total(s.hands[seat]) < 16) throw new Illegal('NEED_16')
     return stand(s, seat, now)
   },
@@ -99,7 +104,7 @@ export const xidach: Engine<XDState, XDMove> = {
       return settle(s, now)
     }
     const h = s.hands[s.turn]
-    return botWantsHit(h) ? hit(s, s.turn, now) : stand(s, s.turn, now)
+    return h.length < 5 && botWantsHit(h) ? hit(s, s.turn, now) : stand(s, s.turn, now)
   },
   actor: (s) => (s.over || s.turn < 0 ? null : s.turn),
   view(s, seat) {

@@ -8,7 +8,11 @@ import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import pg from 'pg'
 import { WebSocketServer } from 'ws'
+import postgres from 'postgres'
+const { handle } = await import(process.env.HANDLER ?? new URL('../supabase/functions/games/dist/handler.mjs', import.meta.url).href)
+const gsql = postgres('postgres://postgres@127.0.0.1:54329/loto', { max: 8, onnotice: () => {} })
 
+const DB_URL = () => 'postgres://postgres@127.0.0.1:54329/loto'
 const SECRET = 'loto-test-secret-at-least-32-characters-long', DB = 'postgres://postgres@127.0.0.1:54329/loto'
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const jwt = (p) => { const b = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(p)}`; return `${b}.${createHmac('sha256', SECRET).update(b).digest('base64url')}` }
@@ -18,7 +22,8 @@ const rest = spawn(process.env.POSTGREST ?? 'postgrest', [conf], { stdio: 'inher
 
 const db = new pg.Client(DB); await db.connect()
 await db.query(`create or replace function public._notify() returns trigger language plpgsql as $$ begin perform pg_notify('rooms', json_build_object('id', new.id, 'version', new.version)::text); return new; end $$;
-  drop trigger if exists _n on public.rooms; create trigger _n after update on public.rooms for each row execute function public._notify(); listen rooms`)
+  drop trigger if exists _n on public.rooms; create trigger _n after update on public.rooms for each row execute function public._notify();
+  drop trigger if exists _n on public.game_tables; create trigger _n after update on public.game_tables for each row execute function public._notify(); listen rooms`)
 const stats = { rpc: {}, pushes: 0 }, subs = new Set(); let realtime = true
 
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' }
@@ -29,6 +34,13 @@ const server = http.createServer(async (q, r) => {
     const id = (await db.query('insert into auth.users default values returning id')).rows[0].id, exp = Math.floor(Date.now() / 1000) + 3600
     const user = { id, aud: 'authenticated', role: 'authenticated', is_anonymous: true, app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() }
     return json({ access_token: jwt({ sub: id, role: 'authenticated', aud: 'authenticated', exp }), token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'x', user })
+  }
+  if (q.url === '/functions/v1/games') {
+    const tok = (q.headers.authorization ?? '').split(' ')[1] ?? '', sub = JSON.parse(Buffer.from(tok.split('.')[1] ?? 'e30', 'base64url').toString() || '{}').sub
+    if (!sub) return json({ error: 'NOT_SIGNED_IN' }, 401)
+    let body = ''; for await (const c of q) body += c
+    try { stats.rpc.games = (stats.rpc.games ?? 0) + 1; return json(await handle(gsql, sub, JSON.parse(body))) }
+    catch (e) { return /^[A-Z_]+$/.test(e.code ?? '') ? json({ error: e.code }, 400) : (console.error(e), json({ error: 'SERVER_ERROR' }, 500)) }
   }
   if (q.url === '/_stats') return json(stats)
   if (q.url === '/_realtime/off') { realtime = false; for (const s of subs) s.ws.terminate(); return json({}) }
@@ -47,7 +59,7 @@ server.on('upgrade', (q, s, h) => { if (!realtime) return s.destroy(); wss.handl
     const x = JSON.parse(m), [jr, ref, topic, event, payload] = v2 ? x : [x.join_ref, x.ref, x.topic, x.event, x.payload]
     if (event === 'phx_join') {
       const ch = (payload.config?.postgres_changes ?? []).map((c, i) => ({ ...c, id: i + 1 }))
-      const sub = { ws, room: ch[0]?.filter?.split('eq.')[1], push: (d) => send(jr, null, topic, 'postgres_changes', { ids: ch.map((c) => c.id), data: { type: 'UPDATE', schema: 'public', table: 'rooms', commit_timestamp: new Date().toISOString(), errors: null, columns: [{ name: 'id', type: 'uuid' }, { name: 'version', type: 'int8' }], record: d, old_record: { id: d.id } } }) }
+      const sub = { ws, room: ch[0]?.filter?.split('eq.')[1], table: ch[0]?.table, push: (d) => send(jr, null, topic, 'postgres_changes', { ids: ch.map((c) => c.id), data: { type: 'UPDATE', schema: 'public', table: 'rooms', commit_timestamp: new Date().toISOString(), errors: null, columns: [{ name: 'id', type: 'uuid' }, { name: 'version', type: 'int8' }], record: d, old_record: { id: d.id } } }) }
       subs.add(sub); ws.on('close', () => subs.delete(sub))
       send(jr, ref, topic, 'phx_reply', { status: 'ok', response: { postgres_changes: ch } })
       send(jr, null, topic, 'system', { status: 'ok', channel: topic, extension: 'postgres_changes', message: 'Subscribed to PostgreSQL' })

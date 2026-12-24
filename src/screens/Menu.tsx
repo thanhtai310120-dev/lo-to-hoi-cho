@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { install, useInstall } from '../lib/install'
+import { GamesGrid } from '../games/ui/Pages'
+import { isTableCode, savedTable, useTable } from '../games/online'
 import { BookOpen, Clock3, Download, Info, Plus, Settings, Trash2, Wifi } from 'lucide-react'
 import { Ball, Bulbs } from '../components/art'
 import { GameForm } from '../components/GameForm'
@@ -26,6 +28,7 @@ export function Home() {
       <nav className="w-full max-w-md space-y-3" aria-label="Trình đơn chính">
         <button className="btn btn-gold min-h-16 w-full text-xl" onClick={() => go('modes')}>Bắt đầu chơi</button>
         {resumable && <button className="btn btn-soft w-full" onClick={() => go('play')}>Chơi tiếp ván dở</button>}
+        {savedTable() && onlineConfigured && <button className="btn btn-soft w-full" onClick={() => { void useTable.getState().restore() }}>Trở lại bàn chơi Tết</button>}
         {savedRoom() && onlineConfigured && <button className="btn btn-soft w-full" onClick={() => { void useOnline.getState().restore() }}>Trở lại phòng online</button>}
         <div className="grid grid-cols-2 gap-3"><button className="btn btn-red px-3" onClick={() => go('create')}>Tạo phòng</button><button className="btn btn-red whitespace-nowrap px-3" onClick={() => go('join')}>Tham gia phòng</button></div>
         {canInstall && <button className="btn btn-soft w-full" onClick={() => void install()}><Download size={18} /> Cài thành app</button>}
@@ -34,6 +37,7 @@ export function Home() {
             <button key={t} onClick={f} className="flex min-h-11 grow items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-panel px-3 text-sm font-semibold hover:bg-panel2"><I size={17} />{t}</button>)}
         </div>
       </nav>
+      <GamesGrid />
     </main>
   )
 }
@@ -134,12 +138,12 @@ export function JoinRoom({ code: given }: { code?: string }) {
       <form className="panel space-y-4 p-5" onSubmit={(e) => {
         e.preventDefault()
         if (!name.trim()) return toast('Nhập tên hiển thị trước đã.', 'error')
-        if (!/^[A-Z]+[- ]?\d{4}$/.test(code.trim())) return toast('Mã phòng gồm một từ và 4 chữ số, ví dụ SEN-0482.', 'error')
-        void useOnline.getState().join(code.trim(), name.trim(), cards)
+        if (!/^[A-Z]+[- ]?\d{4}$/.test(code.trim())) return toast('Mã gồm một từ và 4 chữ số, ví dụ SEN-0482 hoặc TET-1234.', 'error')
+        if (isTableCode(code)) void useTable.getState().join(code.trim(), name.trim()); else void useOnline.getState().join(code.trim(), name.trim(), cards)
       }}>
         <label className="block font-semibold">Tên của bạn<input className="field mt-1" value={name} maxLength={24} autoComplete="nickname" autoFocus={!!given} onChange={(e) => set({ name: e.target.value })} placeholder="Tên mọi người sẽ thấy" /></label>
         <label className="block font-semibold">Mã phòng<input className="field mt-1 text-center font-slab text-2xl tracking-wide" style={{ fontSize: 26, height: 64 }} value={code} maxLength={12} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="SEN-0482" /></label>
-        <Row label="Số vé muốn mua" hint="Đổi được trong phòng chờ. Nếu phòng quy định số vé, game theo luật phòng."><Stepper label="Số vé muốn chơi" value={cards} min={1} max={MAX_CARDS_EACH} onChange={setCards} /></Row>
+        {!isTableCode(code) && <Row label="Số vé muốn mua" hint="Đổi được trong phòng chờ. Nếu phòng quy định số vé, game theo luật phòng."><Stepper label="Số vé muốn chơi" value={cards} min={1} max={MAX_CARDS_EACH} onChange={setCards} /></Row>}
         <button className="btn btn-gold min-h-14 w-full text-lg" disabled={busy}>{busy ? 'Đang vào phòng…' : 'Vào phòng'}</button>
       </form>
     </Page>

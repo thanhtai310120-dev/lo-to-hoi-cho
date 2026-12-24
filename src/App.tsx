@@ -9,6 +9,7 @@ import { savedRoom, useOnline } from './online/store'
 import { Lobby } from './screens/Lobby'
 import { About, CreateRoom, Guide, HistoryPage, Home, JoinRoom, LocalSetup, Modes, SoloSetup } from './screens/Menu'
 import { Play } from './screens/Play'
+import { GameSetup, LocalGame, OnlineTable } from './games/ui/Pages'
 import { SettingsModal } from './screens/SettingsModal'
 import { localActions, onlineActions, useLocalView, useOnlineView } from './screens/view'
 import { usePrefs } from './store/settings'
@@ -25,7 +26,7 @@ function OnlineRoom() {
 }
 
 export function App() {
-  const { route, settingsOpen } = useUI(), { theme, motion } = usePrefs(), inGame = route.page === 'play' || route.page === 'room'
+  const { route, settingsOpen } = useUI(), { theme, motion } = usePrefs(), inGame = ['play', 'room', 'gplay', 'table'].includes(route.page)
   useEffect(() => { document.documentElement.dataset.scene = theme; document.documentElement.classList.toggle('less-motion', motion === 'less') }, [theme, motion])
   useEffect(() => {
     const f = () => unlockAudio()
@@ -41,9 +42,9 @@ export function App() {
       {inGame ? <div className="fixed inset-0 -z-10" style={{ background: 'var(--sky)' }} /> : <Fair />}
       <div key={route.page} className="enter">
         {route.page === 'home' && <Home />}{route.page === 'modes' && <Modes />}{route.page === 'solo' && <SoloSetup />}{route.page === 'local' && <LocalSetup />}
-        {route.page === 'create' && <CreateRoom />}{route.page === 'join' && <JoinRoom key={route.code} code={route.code} />}{route.page === 'guide' && <Guide />}{route.page === 'about' && <About />}{route.page === 'history' && <HistoryPage />}
+        {route.page === 'create' && <CreateRoom />}{route.page === 'join' && <JoinRoom key={route.code} code={route.code} />}{route.page === 'guide' && <Guide />}{route.page === 'about' && <About />}{route.page === 'history' && <HistoryPage />}{route.page === 'g' && <GameSetup key={route.game} game={route.game} />}
       </div>
-      {route.page === 'play' && <LocalPlay />}{route.page === 'room' && <OnlineRoom />}
+      {route.page === 'play' && <LocalPlay />}{route.page === 'room' && <OnlineRoom />}{route.page === 'gplay' && <LocalGame />}{route.page === 'table' && <OnlineTable />}
       {settingsOpen && <SettingsModal />}
       <Toasts />
     </>

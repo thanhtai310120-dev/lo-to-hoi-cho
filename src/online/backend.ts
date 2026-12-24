@@ -19,14 +19,19 @@ const MESSAGES: Record<string, string> = {
   PLAYER_NOT_FOUND: 'Người này không còn trong phòng.', AUTO_MARK: 'Phòng đang để máy tự đánh dấu.', CARD_NOT_FOUND: 'Không tìm thấy vé này.',
   NOT_SIGNED_IN: 'Phiên đăng nhập đã hết. Tải lại trang giúp mình.', NO_NUMBERS_LEFT: 'Đã gọi hết 60 số.',
   TOO_MANY_SIGNINS: 'Mạng này vừa có quá nhiều người mới vào game. Chờ ít phút hoặc chuyển sang 4G rồi thử lại.',
+  TABLE_NOT_FOUND: 'Không tìm thấy bàn chơi này.', TABLE_CLOSED: 'Bàn chơi đã đóng.', NOT_YOUR_TURN: 'Chưa tới lượt bạn.', NOT_IN_HAND: 'Bạn đang chờ ván sau.',
+  NEED_MORE_PLAYERS: 'Cần thêm người hoặc máy để bắt đầu.', BAD_COMBO: 'Bộ bài này không hợp lệ.', TOO_LOW: 'Bộ này không chặn được bài trên bàn.',
+  MUST_LEAD_LOWEST: 'Ván đầu phải đánh lá nhỏ nhất của bạn.', MUST_LEAD: 'Bạn đang dẫn bài, phải đánh.', OVER: 'Ván đã kết thúc.', SERVER_ERROR: 'Máy chủ trò chơi gặp lỗi, thử lại giúp mình.',
+  UNKNOWN_GAME: 'Trò này chưa có trên máy chủ.', BAD_ACTION: 'Thao tác không hợp lệ.', NOT_SIGNED_IN_GAME: 'Phiên đăng nhập đã hết.',
   ANON_OFF: 'Máy chủ chưa bật đăng nhập ẩn danh (Supabase: Authentication, Sign In / Providers, Allow anonymous sign-ins).',
+  TET_SOON: 'Bàn online cho trò Tết đang được lắp trên máy chủ, mở trong ít hôm nữa. Bây giờ bạn chơi với máy hoặc chơi chung một máy nhé.',
   NOT_CONFIGURED: 'Bản này chưa nối máy chủ online.', NETWORK: 'Mất kết nối tới máy chủ. Kiểm tra mạng rồi thử lại.',
 }
 export class OnlineError extends Error { code: string; constructor(code: string) { super(MESSAGES[code] ?? `Máy chủ báo lỗi: ${code}`); this.code = code } }
 export const errorText = (code: string) => MESSAGES[code] ?? code
 
 let client: Promise<SupabaseClient> | null = null
-function connect(): Promise<SupabaseClient> {
+export function connect(): Promise<SupabaseClient> {
   if (!onlineConfigured) return Promise.reject(new OnlineError('NOT_CONFIGURED'))
   client ??= (async () => {
     const { createClient } = await import('@supabase/supabase-js')
@@ -42,10 +47,10 @@ function connect(): Promise<SupabaseClient> {
   return client
 }
 
-async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+export async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const c = await connect()
   const { data, error, status } = await c.rpc(fn, args)
-  if (error) throw new OnlineError(error.message in MESSAGES ? error.message : status === 0 || /fetch|network/i.test(error.message) ? 'NETWORK' : error.message)
+  if (error) throw new OnlineError(error.code === 'PGRST202' && fn.endsWith('_table') ? 'TET_SOON' : error.message in MESSAGES ? error.message : status === 0 || /fetch|network/i.test(error.message) ? 'NETWORK' : error.message)
   return data as T
 }
 
@@ -77,4 +82,28 @@ export const backend = {
     }).catch(() => onLive(false))
     return () => { dead = true; stop() }
   },
+}
+
+/** Gọi máy chủ trò chơi (Edge Function "games"). Trả về ảnh chụp bàn, hoặc null nếu chưa có gì đổi. */
+export async function callGames<T>(body: Record<string, unknown>): Promise<T | null> {
+  const c = await connect(), { data } = await c.auth.getSession()
+  let r: Response
+  try {
+    r = await fetch(`${url}/functions/v1/games`, { method: 'POST', headers: { apikey: key!, authorization: `Bearer ${data.session?.access_token ?? key}`, 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  } catch { throw new OnlineError('NETWORK') }
+  const out = await r.json().catch(() => ({ error: 'SERVER_ERROR' }))
+  if (r.status === 404 && !out.error) throw new OnlineError('TET_SOON')
+  if (!r.ok) throw new OnlineError(out.error ?? 'SERVER_ERROR')
+  return out as T | null
+}
+export function watchTable(id: string, onChange: (version: number) => void, onLive: (live: boolean) => void): () => void {
+  let stop = () => {}, dead = false
+  connect().then((c) => {
+    if (dead) return
+    const ch = c.channel(`table-${id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'game_tables', filter: `id=eq.${id}` }, (p) => onChange(Number((p.new as { version?: number }).version ?? 0)))
+      .subscribe((st) => onLive(st === 'SUBSCRIBED'))
+    stop = () => { void c.removeChannel(ch) }
+  }).catch(() => onLive(false))
+  return () => { dead = true; stop() }
 }

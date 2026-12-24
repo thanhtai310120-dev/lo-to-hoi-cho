@@ -105,3 +105,19 @@ input, select { font-size: 16px; }
 
 .less-motion *, .less-motion *::before { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition: none !important; } }
+
+/* Lá bài: tự vẽ, không dùng hình có bản quyền. --cw là bề rộng lá. */
+.pcard { position: relative; flex: none; width: var(--cw, 56px); aspect-ratio: 5 / 7; border-radius: 9%; background: #fffdf6; color: #1d1330;
+  box-shadow: 0 1px 0 #0003, 0 3px 8px #0004; border: 1px solid #0002; container-type: inline-size; user-select: none; transition: translate .12s; padding: 0; }
+.pcard.red { color: #c8102e; }
+.pcard .r { position: absolute; top: 5%; left: 8%; display: flex; flex-direction: column; align-items: center; font: 800 27cqw/1 var(--font-sans); letter-spacing: -.04em; }
+.pcard .r i { font-style: normal; font-size: 21cqw; margin-top: 2cqw; }
+.pcard .big { position: absolute; inset: auto 6% 6% auto; font: 400 52cqw/1 var(--font-sans); }
+.pcard.face .big { font: 400 40cqw/1 var(--font-slab); }
+.pcard.sel { translate: 0 -22%; box-shadow: 0 0 0 3px #ffc629, 0 6px 12px #0006; }
+.pcard.back { background: repeating-linear-gradient(45deg, #b00d20 0 6px, #d7182a 6px 12px); border: 3px solid #fff4dc; }
+.pcard.back::after { content: ""; position: absolute; inset: 14%; border: 2px solid #ffc629; border-radius: 6%; }
+.felt { background: radial-gradient(120% 90% at 50% 40%, #1f7a58, #0c4732 70%, #08321f); border: 6px solid #6b3f1d; box-shadow: inset 0 0 0 2px #ffc62955, 0 10px 30px #0006; }
+.hand { display: flex; justify-content: center; padding-top: 22px; }
+.hand > * + * { margin-left: calc(var(--cw) * -0.45); }
+@media (min-width: 640px) { .hand > * + * { margin-left: calc(var(--cw) * -0.3); } }

@@ -16,7 +16,7 @@ Ngoài lô tô còn có Tiến Lên, Xì Dzách, Bài Cào, Bầu Cua Tôm Cá, 
 - Luật từng trò nằm trong `src/games/<trò>.ts` (thuần TypeScript, có máy chơi), giao diện trong `src/games/ui/`.
 - Bàn online chạy qua kênh realtime của Supabase: máy của chủ bàn chạy luật, người khác gửi nước đi. Bài riêng của mỗi người được mã hóa (ECDH + AES-GCM) nên người khác trong kênh không đọc được. Chủ bàn cần giữ trang mở; khóa màn hình thì bàn tạm dừng tới khi mở lại.
 - Khi lắp thêm `supabase/migrations/0002_tet_games.sql` và Edge Function `supabase/functions/games`, bàn mới sẽ tự chạy trên máy chủ (không phụ thuộc máy chủ bàn).
-- Xu chỉ để chơi vui, không đổi ra tiền.
+- Ví xu dùng chung cho mọi trò (lưu trên máy của từng người): thắng thua ở trò nào cũng cộng trừ vào ví, mang vào cả bàn online. Hết xu thì được lì xì lại 1.000. Xu chỉ để chơi vui, không đổi ra tiền.
 
 ## Chạy trên máy của bạn
 

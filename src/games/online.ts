@@ -2,6 +2,7 @@
 import { create } from 'zustand'
 import { callGames, OnlineError, rpc, watchTable } from '../online/backend'
 import { Illegal } from './core/types'
+import { useWallet } from './wallet'
 import { createHosted, hasHostData, hostTable, joinTable, type Relay, type RelayEvents } from './relay'
 import { sfx } from '../audio/sfx'
 import { go, toast } from '../store/ui'
@@ -42,6 +43,8 @@ export const useTable = create<Store>((set, get) => {
     if (cur && cur.table.id === s.table.id && s.seats.length > cur.seats.length) sfx.join()
     if (cur && s.me.isHost && !cur.me.isHost) toast('Chủ bàn đã rời đi. Giờ bạn là chủ bàn.', 'good')
     set({ snap: s, skew: s.serverNow - Date.now() })
+    const v = s.view, i = v ? v.seats.findIndex((x: { id: string }) => x.id === s.me.seatId) : -1
+    if (v && v.over && i >= 0) useWallet.getState().settle(`${s.table.code}-${v.hand}`, v.chips[i])
   }
   const drop = (code?: string) => {
     unwatch?.(); unwatch = null; if (timer !== null) clearInterval(timer); timer = null

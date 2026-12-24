@@ -10,6 +10,7 @@ import { advance, nextDue } from './core/run'
 import { Illegal, type BaseState, type GameId, type Seat, type Settings } from './core/types'
 import { engineOf } from './registry'
 import type { TableSnap } from './online'
+import { walletXu } from './wallet'
 
 // ---------- Danh tính và mã hóa ----------
 type Pub = { kty: string; crv: string; x: string; y: string }
@@ -56,7 +57,7 @@ async function unseal<T>(key: CryptoKey, box: Box): Promise<T> {
 
 // ---------- Kênh ----------
 type Msg =
-  | { t: 'hi'; cid: string; name: string; pub: Pub }
+  | { t: 'hi'; cid: string; name: string; pub: Pub; xu?: number }
   | { t: 'act'; cid: string; box: Box }
   | { t: 'ping'; cid: string }
   | { t: 'snap'; v: number; hpub: Pub; host: string; box: Record<string, Box> }
@@ -170,7 +171,7 @@ export async function hostTable(init: HostData | string, ev: RelayEvents): Promi
       }
       if (d.kicked.includes(m.cid)) return void send(ch!, { t: 'no', to: m.cid, code: 'KICKED' })
       if (d.seats.length >= E.max) return void send(ch!, { t: 'no', to: m.cid, code: 'ROOM_FULL' })
-      d.seats.push({ id: m.cid, name: uniqueName(m.name, m.cid), bot: false, chips: 1000, seatNo: freeNo(), pub: m.pub, seen: Date.now() })
+      d.seats.push({ id: m.cid, name: uniqueName(m.name, m.cid), bot: false, chips: Math.max(1, Math.min(10_000_000, Math.round(Number(m.xu) || 1000))), seatNo: freeNo(), pub: m.pub, seen: Date.now() })
       return publish()
     }
     if (m.t === 'ping') { const x = d.seats.find((y) => y.id === m.cid); if (x) { const was = Date.now() - x.seen < 15_000; x.seen = Date.now(); if (!was) publish() } return }
@@ -228,7 +229,7 @@ export async function createHosted(game: GameId, name: string, me: string, setti
   const id = await identity(), E = engineOf(game)!
   const d: HostData = {
     code: newCode(), game, name: name.trim().slice(0, 40) || 'Bàn chơi Tết', settings: E.clean(settings), status: 'lobby', version: 1,
-    seats: [{ id: id.cid, name: me.trim().slice(0, 24) || 'Chủ bàn', bot: false, chips: 1000, seatNo: 0, seen: Date.now() }], state: null, settled: 0, kicked: [], host: id.cid,
+    seats: [{ id: id.cid, name: me.trim().slice(0, 24) || 'Chủ bàn', bot: false, chips: walletXu(), seatNo: 0, seen: Date.now() }], state: null, settled: 0, kicked: [], host: id.cid,
   }
   return hostTable(d, ev)
 }
@@ -258,7 +259,7 @@ export async function joinTable(code: string, name: string, ev: RelayEvents): Pr
     if (m.t === 'gone') ev.fatal('HOST_GONE')
   }
   ch = await openChannel(code, (m) => void onMsg(m), (ok) => { if (!ok) ev.link('offline') })
-  const hi = () => void send(ch!, { t: 'hi', cid: me.cid, name, pub: me.pub })
+  const hi = () => void send(ch!, { t: 'hi', cid: me.cid, name, pub: me.pub, xu: walletXu() })
   await new Promise<void>((ok, fail) => {
     let tries = 0
     const t = window.setInterval(() => { if (++tries > 7) { clearInterval(t); fail(new Illegal('NO_HOST')) } else hi() }, 1200)

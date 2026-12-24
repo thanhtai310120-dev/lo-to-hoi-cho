@@ -10,6 +10,7 @@ import { engineOf } from '../registry'
 import { META, GAME_ORDER, type Meta } from '../meta'
 import { localDue, useLocalGame } from '../local'
 import { useTable } from '../online'
+import { useWallet } from '../wallet'
 import { BOARDS } from './boards'
 import { GameIcon } from './GameIcon'
 import { GameShell, TableLobby, useNow } from './Shell'
@@ -19,10 +20,14 @@ const uid = () => Math.random().toString(36).slice(2)
 const Rules = ({ m }: { m: Meta }) => <>{m.rules.map((r, i) => <p key={i}>{r}</p>)}</>
 
 /** Lưới trò chơi Tết ở trang chủ. */
+export function WalletBadge() {
+  const xu = useWallet((w) => w.xu)
+  return <span className="rounded-full bg-gold px-3 py-1 text-sm font-extrabold text-plum tabular-nums" title="Ví xu dùng chung cho mọi trò, chỉ để chơi vui">Ví: {xu.toLocaleString('vi-VN')} xu</span>
+}
 export function GamesGrid() {
   return (
     <section className="w-full max-w-md lg:max-w-2xl" aria-label="Trò chơi ngày Tết">
-      <h2 className="mb-2 font-slab text-xl">Trò chơi ngày Tết</h2>
+      <h2 className="mb-2 flex items-center justify-between gap-2 font-slab text-xl">Trò chơi ngày Tết <WalletBadge /></h2>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {GAME_ORDER.map((id) => { const m = META[id], ready = !!engineOf(id); return (
           <li key={id}><button disabled={!ready} onClick={() => go('g', id)} className="flex min-h-16 w-full items-center gap-2 rounded-xl bg-panel p-2 text-left hover:bg-panel2 disabled:opacity-55">
@@ -54,6 +59,7 @@ export function GameSetup({ game }: { game: string }) {
   return (
     <Page title={m.title} back="home">
       <p className="mb-3 text-muted text-pretty">{m.blurb}</p>
+      <p className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted"><WalletBadge /> {mode === 'local' ? 'Chơi chung một máy thì mỗi người tạm có 1.000 xu, không tính vào ví.' : 'Thắng thua ván nào cũng cộng trừ vào ví, dùng chung cho mọi trò.'}</p>
       <Segmented label="Cách chơi" value={mode} onChange={setMode} options={[{ v: 'solo', t: 'Chơi với máy' }, { v: 'local', t: 'Chung một máy' }, { v: 'online', t: 'Chơi online' }]} />
       <section className="panel mt-3 divide-y divide-line px-5 py-2">
         {mode === 'solo' && <><Row label="Tên của bạn"><input className="field max-w-52" value={name} maxLength={24} onChange={(e) => set({ name: e.target.value })} placeholder="Bạn" /></Row>

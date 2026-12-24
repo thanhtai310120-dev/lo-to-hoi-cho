@@ -7,6 +7,7 @@ import { engineOf } from './registry'
 import { errorText } from '../online/backend'
 import { toast } from '../store/ui'
 import { sfx } from '../audio/sfx'
+import { useWallet, walletXu } from './wallet'
 
 interface Store {
   game: GameId | null; mode: 'solo' | 'local'; seats: Seat[]; settings: Settings; state: BaseState | null
@@ -25,11 +26,14 @@ export const useLocalGame = create<Store>((set, get) => {
   const follow = (state: BaseState) => {
     const e = E(), a = e.actor(state), humans = state.seats.map((x, i) => (x.bot ? -1 : i)).filter((i) => i >= 0)
     set({ state, viewer: a !== null && humans.includes(a) ? a : humans.includes(get().viewer) ? get().viewer : humans[0] ?? 0 })
+    // Chơi một mình với máy: xu của bạn lấy từ ví chung và cộng trừ lại vào ví khi ván xong.
+    if (get().mode === 'solo' && state.over && humans.length === 1) useWallet.getState().settle(`solo-${state.seats[humans[0]].id}-${state.hand}`, state.chips[humans[0]])
   }
   return {
     game: null, mode: 'solo', seats: [], settings: {}, state: null, viewer: 0,
     begin: (game, mode, seats, settings) => {
-      const e = engineOf(game)!, clean = e.clean(settings)
+      const e = engineOf(game)!, clean = e.clean(settings), humans = seats.filter((x) => !x.bot)
+      if (mode === 'solo' && humans.length === 1) seats = seats.map((x) => (x.bot ? x : { ...x, chips: walletXu() }))
       set({ game, mode, seats, settings: clean, state: null, viewer: seats.findIndex((x) => !x.bot) })
       follow(e.start(seats, clean, null, Date.now(), cryptoRng))
     },

@@ -68,8 +68,10 @@ export function draw(s: GameState, now = Date.now(), rng: Rng = cryptoRng): Game
 
   // Máy luôn tự đánh dấu và tự báo; người chơi thì tùy cách đánh dấu của ván.
   const auto = s.settings.markMode === 'auto', acts = (p: { bot?: boolean }) => auto || !!p.bot
+  // Người thật chỉ được tự thắng khi đã hò đợi trước số này.
+  const hoDoi = (p: { id: string; bot?: boolean }) => !!p.bot || s.doi?.[p.id] !== undefined
   next.players = next.players.map((p) => (acts(p) ? { ...p, cards: p.cards.map((c) => ({ ...c, marks: [...c.marks, number] })) } : p))
-  const won: Winner[] = openCards(next).filter(({ p, c }) => acts(p) && isWin(c.grid, c.marks, s.settings)).map(({ p, c }) => ({
+  const won: Winner[] = openCards(next).filter(({ p, c }) => acts(p) && hoDoi(p) && isWin(c.grid, c.marks, s.settings)).map(({ p, c }) => ({
     id: uid(), playerId: p.id, name: p.name, cardId: c.id, grid: c.grid, winType: s.settings.winRule, number, index: next.called.length, at: now,
   }))
   next = { ...next, winners: [...next.winners, ...won] }
@@ -91,14 +93,23 @@ export function mark(s: GameState, cardId: string, n: number): GameState {
   return { ...s, players: s.players.map((p) => ({ ...p, cards: p.cards.map((c) => (c.id === cardId ? { ...c, marks } : c)) })) }
 }
 
+/** Hò "Đợi": ghi lại lúc người chơi báo còn thiếu một số. */
+export function announceDoi(s: GameState, playerId: string): GameState {
+  need(s, 'playing', 'paused')
+  if (s.doi?.[playerId] !== undefined) return s
+  return { ...s, doi: { ...s.doi, [playerId]: s.called.length } }
+}
+
 export function claim(s: GameState, playerId: string, now = Date.now()): GameState {
   need(s, 'playing', 'paused')
   const player = s.players.find((p) => p.id === playerId)
   if (!player) throw new GameError('PLAYER_NOT_FOUND')
   const called = new Set(s.called)
   const open = openCards(s).filter(({ p }) => p.id === playerId)
-  const valid = open.filter(({ c }) => isWin(c.grid, c.marks.filter((m) => called.has(m)), s.settings))
-  if (!valid.length) throw new GameError(open.some(({ c }) => isWin(c.grid, called, s.settings)) ? 'NOT_MARKED' : 'NOT_YET')
+  const doiAt = player.bot ? -1 : s.doi?.[playerId]
+  const marked = open.filter(({ c }) => isWin(c.grid, c.marks.filter((m) => called.has(m)), s.settings))
+  const valid = marked.filter(({ c }) => doiAt !== undefined && winIndex(c.grid, s.called, s.settings)! > doiAt)
+  if (!valid.length) throw new GameError(marked.length ? 'NEED_DOI' : open.some(({ c }) => isWin(c.grid, called, s.settings)) ? 'NOT_MARKED' : 'NOT_YET')
   const won = valid.map(({ p, c }): Winner => {
     const index = winIndex(c.grid, s.called, s.settings)!
     return { id: uid(), playerId: p.id, name: p.name, cardId: c.id, grid: c.grid, winType: s.settings.winRule, number: s.called[index - 1], index, at: now }

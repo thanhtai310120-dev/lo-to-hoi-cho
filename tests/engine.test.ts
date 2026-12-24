@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { createCards, createGrid, isValidGrid, MAX_CARDS, sharesRow } from '../src/engine/cards'
-import { botEntries, claim, createGame, draw, end, mark, pause, remaining, reroll, resume, settleClaims, start, startClaimCountdown } from '../src/engine/game'
+import { announceDoi, botEntries, claim, createGame, draw, end, mark, pause, remaining, reroll, resume, settleClaims, start, startClaimCountdown } from '../src/engine/game'
 import { isWin, progress, whyNot, winIndex } from '../src/engine/rules'
 import { DEFAULT_SETTINGS, type GameSettings, type GameState } from '../src/engine/types'
 import { readNumber } from '../src/data/numbers'
@@ -83,17 +83,24 @@ describe('báo thắng', () => {
   it('tự đánh dấu: phải đủ và phải đánh dấu mới thắng', () => {
     let g = start(one()); const id = g.players[0].id, nums = row(g, 0); g = callAll(g, nums.slice(0, 4)); expect(() => claim(g, id)).toThrow('NOT_YET')
     g = callAll(g, nums.slice(4)); expect(g.winners).toHaveLength(0); expect(() => claim(g, id)).toThrow('NOT_MARKED')
-    g = claim(markAll(g, 0, nums), id); expect(g.status).toBe('finished'); expect(g.winners[0]).toMatchObject({ index: 5, number: nums[4], name: 'A' })
+    expect(() => claim(markAll(g, 0, nums), id)).toThrow('NEED_DOI')
+    let d = start(one()); const did = d.players[0].id, dn = row(d, 0); d = announceDoi(callAll(d, dn.slice(0, 4)), did); d = callAll(d, dn.slice(4))
+    g = claim(markAll(d, 0, dn), did); expect(g.status).toBe('finished'); expect(g.winners[0]).toMatchObject({ index: 5, number: dn[4], name: 'A' })
   })
   it('máy tự báo; người chơi có 5 giây để cùng báo', () => {
     let g = createGame([{ name: 'A', cards: 1 }, ...botEntries(2)], S()); g.players[1].cards[0].grid = g.players[0].cards[0].grid
-    const nums = row(g, 4); g = callAll(start(g), nums); expect(g.winners.map((w) => w.name)).toEqual(['Máy Tí']); expect(g.status).toBe('playing'); expect(g.claimUntil).toBe(31000); expect(() => draw(g)).toThrow('CLAIM_OPEN')
+    const nums = row(g, 4); g = callAll(announceDoi(start(g), g.players[0].id), nums); expect(g.winners.map((w) => w.name)).toEqual(['Máy Tí']); expect(g.status).toBe('playing'); expect(g.claimUntil).toBe(31000); expect(() => draw(g)).toThrow('CLAIM_OPEN')
     const h = claim(markAll(g, 0, nums), g.players[0].id, 5000); expect(h.status).toBe('finished'); expect(h.winners.map((w) => w.name)).toEqual(['Máy Tí', 'A'])
     expect(settleClaims(startClaimCountdown(g, 8000), 12_999).status).toBe('playing'); expect(settleClaims(startClaimCountdown(g, 8000), 13_000).status).toBe('finished')
   })
   it('hết khoảng chờ thì kết thúc; chọn chơi tiếp thì không dừng', () => {
-    const setup = (afterWin: 'stop' | 'continue') => { let g = createGame([{ name: 'A', cards: 1 }, { name: 'B', cards: 1 }], S({ afterWin })); const nums = row(g, 1); g = markAll(callAll(start(g), nums), 0, nums); return claim(g, g.players[0].id, 5000) }
+    const setup = (afterWin: 'stop' | 'continue') => { let g = createGame([{ name: 'A', cards: 1 }, { name: 'B', cards: 1 }], S({ afterWin })); const nums = row(g, 1); g = markAll(callAll(announceDoi(start(g), g.players[0].id), nums), 0, nums); return claim(g, g.players[0].id, 5000) }
     const a = setup('stop'); expect(settleClaims(a, 5001).status).toBe('playing'); expect(settleClaims(a, 10_000).status).toBe('finished'); expect(draw(setup('continue')).called).toHaveLength(6)
+  })
+  it('máy dò hộ: chưa hò đợi thì không được tính thắng', () => {
+    const mk = () => start(createGame([{ name: 'A', cards: 1 }], S({ markMode: 'auto' })))
+    let g = mk(); const nums = row(g, 0); g = callAll(g, nums); expect(g.winners).toHaveLength(0)
+    let h = mk(); const hn = row(h, 0); h = callAll(announceDoi(callAll(h, hn.slice(0, 4)), h.players[0].id), hn.slice(4)); expect(h.winners.map((w) => w.name)).toEqual(['A'])
   })
   it('800 ván 10 vé: luôn có người thắng hợp lệ, đủ đúng ở lượt cuối', () => {
     const len: number[] = []

@@ -9,6 +9,7 @@ import { useLocal } from '../store/local'
 import { go, toast } from '../store/ui'
 import { mc } from '../audio/mc'
 import { sfx } from '../audio/sfx'
+import { useDoi } from './Doi'
 
 export interface Deck { playerId: string; name: string; cards: Card[] }
 export interface View {
@@ -20,6 +21,8 @@ export interface View {
 export interface Actions {
   start(): void; draw(): void; pause(): void; resume(): void; end(): void
   mark(card: Card, n: number): void; claim(playerId: string): void; again(): void; home(): void
+  /** Hò "Đợi": báo còn thiếu một số. Phải hò rồi mới được kinh. */
+  doi(playerId: string): void
 }
 
 const local = (f: (g: Parameters<typeof engine.draw>[0]) => Parameters<typeof engine.draw>[0]) => {
@@ -35,9 +38,11 @@ export const localActions: Actions = {
   claim: (id) => {
     const g = useLocal.getState().game!, why = whyNot(g.players.find((p) => p.id === id)!.cards.map((c) => c.grid), g.called, g.settings)
     if (why) { toast(why, 'error'); sfx.error(); void mc.say('reject', g.settings.persona); return }
+    if (g.doi?.[id] === undefined) { toast(errorText('NEED_DOI'), 'error'); sfx.error(); void mc.say('reject', g.settings.persona); return }
     local((s) => engine.claim(s, id))
   },
   again: () => useLocal.getState().again(), home: () => go('home'),
+  doi: (id) => { local((g) => engine.announceDoi(g, id)) },
 }
 const on = () => useOnline.getState()
 export const onlineActions: Actions = {
@@ -48,9 +53,11 @@ export const onlineActions: Actions = {
   claim: () => {
     const s = on().snap!, why = whyNot(s.cards.map((c) => c.grid), s.session.called, s.session.settings)
     if (why) { toast(why, 'error'); sfx.error(); return }
+    if (!useDoi.getState().sent[s.me.playerId]) { toast(errorText('NEED_DOI'), 'error'); sfx.error(); return }
     void on().act(async (r) => { await on().flushMarks(); return backend.claim(r) })
   },
   again: () => { void on().act(backend.newRound) }, home: () => { void on().leave() },
+  doi: () => { const r = on().snap?.room.id; if (r) void backend.doi(r).catch(() => { /* máy chủ cũ chưa có luật hò đợi: tiếng hò vẫn gửi qua kênh realtime */ }) },
 }
 
 export function useLocalView(): View | null {

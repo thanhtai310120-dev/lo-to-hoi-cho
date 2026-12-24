@@ -46,7 +46,7 @@ export function Play({ view: v, actions: a }: { view: View; actions: Actions }) 
     for (const b of bots) if (b.need === 1 && !b.won) announce(v, b.name, progress(b.cards[0].grid, b.marks, v.settings).waiting, { bot: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [botWaits])
-  const doi = <DoiButtons v={v} called={show.called} />
+  const doi = <DoiButtons v={v} a={a} called={show.called} />
 
   const many = v.decks.length > 1, count = v.decks.reduce((n, d) => n + d.cards.length, 0)
   const flat = v.decks.flatMap((d, di) => d.cards.map((c, i) => ({ d, di, c, i, name: many ? `${d.name}${d.cards.length > 1 ? ` ${c.no}` : ''}` : `Vé ${c.no}` })))

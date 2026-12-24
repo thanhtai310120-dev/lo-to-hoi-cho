@@ -44,6 +44,7 @@ await section('manual', async () => {
     await b.dispatchEvent('click'); await b.dispatchEvent('click'); const s = await game(p); if (s.called.length !== k + 1) { ok(false, 'bấm đúp ra hai số'); break }
     const n = s.called.at(-1); await p.waitForFunction(() => { const x = [...document.querySelectorAll('button')].find((e) => e.textContent.includes('Gọi số tiếp theo')); return x && !x.disabled })
     if (nums.includes(n)) await p.click(`button[aria-label="Số ${n}"]`)
+    if (await p.locator('button:has-text("Hò: Đợi!")').count()) { await p.click('button:has-text("Hò: Đợi!")'); ok(!!(await game(p)).doi, 'hò đợi được ghi nhận'); await p.waitForTimeout(300) }
     const m = (await game(p)).players[0].cards[0].marks; done = grid.some((r) => r.filter(Boolean).every((x) => m.includes(x)))
     if (!shot && m.length === 12) { shot = true; await p.screenshot({ path: OUT + 'mobile-play.png' }) }
   }
@@ -102,6 +103,9 @@ await section('online-manual', async () => {
   ok(!(await b.isVisible('text=Gọi số tiếp theo')), 'khách không có nút điều khiển')
   // Hai vé giống nhau để hai người cùng đủ một lượt
   const s = await session(room), cards = (await db.query('select * from player_cards where session_id=$1', [s.id])).rows; await db.query('update player_cards set card_data=$1 where session_id=$2', [JSON.stringify(cards[0].card_data), s.id]); const row = cards[0].card_data[0].filter(Boolean)
+  await db.query('update game_sessions set called_numbers=$1, current_number=$2 where id=$3', [row.slice(0, 4), row[3], s.id]); await db.query('update rooms set version=version+1 where id=$1', [room])
+  await b.waitForSelector('button:has-text("Hò: Đợi!")', { timeout: 15000 }); await b.waitForTimeout(800); await b.click('button:has-text("Hò: Đợi!")'); await a.waitForSelector('text=hò: ĐỢI!', { timeout: 10000 }); ok(true, 'người kia thấy băng hò đợi')
+  await a.waitForSelector('button:has-text("Hò: Đợi!")'); await a.click('button:has-text("Hò: Đợi!")'); await a.waitForTimeout(800)
   await db.query('update game_sessions set called_numbers=$1, current_number=$2 where id=$3', [row, row[4], s.id]); await db.query('update rooms set version=version+1 where id=$1', [room])
   for (const p of [a, b]) { await p.waitForFunction((n) => [...document.querySelectorAll('[aria-live=assertive] .ball b')].some((e) => e.textContent === String(n)), row[4], { timeout: 15000 }); await p.waitForTimeout(1200); for (const n of row) await p.click(`button[aria-label="Số ${n}"]`) }
   await a.click('button:has-text("Kinh")'); await b.waitForSelector('text=Còn ai nữa?', { timeout: 8000 }); await b.click('button:has-text("Kinh")'); await Promise.all([a, b].map((p) => p.waitForSelector('[aria-label="Kết quả ván chơi"]', { timeout: 15000 }))); ok((await a.locator('[aria-label="Kết quả ván chơi"] .ticket').count()) === 2, 'hai người cùng thắng'); await a.waitForTimeout(900); await a.screenshot({ path: OUT + 'online-two-winners.png' })

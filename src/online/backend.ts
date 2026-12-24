@@ -26,6 +26,7 @@ const MESSAGES: Record<string, string> = {
   ANON_OFF: 'Máy chủ chưa bật đăng nhập ẩn danh (Supabase: Authentication, Sign In / Providers, Allow anonymous sign-ins).',
   NEED_16: 'Chưa đủ 16 nút, phải rút thêm.', NOT_ENOUGH_XU: 'Bạn không đủ xu cho mức cược này.', ROLL_FIRST: 'Gieo xúc xắc trước đã.',
   HOST_GONE: 'Chủ bàn đã đóng bàn.', NO_HOST: 'Không tìm thấy bàn, hoặc chủ bàn đang mất kết nối. Kiểm tra lại mã bàn.',
+  NEED_DOI: 'Bạn chưa hò "Đợi" nên chưa được kinh. Luật phòng: còn thiếu một số là phải bấm Hò: Đợi trước, ra số đó rồi mới được kinh.',
   TET_SOON: 'Bàn online cho trò Tết đang được lắp trên máy chủ, mở trong ít hôm nữa. Bây giờ bạn chơi với máy hoặc chơi chung một máy nhé.',
   NOT_CONFIGURED: 'Bản này chưa nối máy chủ online.', NETWORK: 'Mất kết nối tới máy chủ. Kiểm tra mạng rồi thử lại.',
 }
@@ -71,7 +72,7 @@ export const backend = {
   mark: (p_card: string, p_number: number, p_on: boolean) => rpc<null>('set_mark', { p_card, p_number, p_on }),
   history: (p_room: string) => rpc<RoundRecord[]>('room_history', { p_room }),
   tick: roomFn('tick'), state: roomFn('get_room_state'), pause: roomFn('pause_game'), resume: roomFn('resume_game'),
-  end: roomFn('end_game'), newRound: roomFn('new_round'), claim: roomFn('claim_loto'),
+  end: roomFn('end_game'), newRound: roomFn('new_round'), claim: roomFn('claim_loto'), doi: (p_room: string) => rpc<null>('announce_doi', { p_room }),
   /** Báo mỗi khi phòng thay đổi; onLive cho biết kênh thời gian thực đang sống hay không. */
   watch(roomId: string, onChange: (version: number) => void, onLive: (live: boolean) => void): () => void {
     let stop = () => {}, dead = false

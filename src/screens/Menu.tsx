@@ -165,6 +165,7 @@ export function Guide() {
         <p>Thêm máy để ván đông vui hơn. Mỗi máy cầm một vé, tự dò và tự báo, dùng đúng luật như bạn. Một ván có tối đa 50 vé, tính cả vé của máy. Khi máy báo trước, bạn có 5 giây sau khi MC hô xong để dò và cùng báo.</p>
         <H>Đánh dấu và kinh</H>
         <p>Ở kiểu tự đánh dấu, bấm vào số vừa được gọi; bấm lần nữa để bỏ. Số chưa gọi thì không đánh dấu được. Khi vé đã đủ, nhấn <b>Kinh</b>. Game đối chiếu với các số đã gọi rồi mới công nhận.</p>
+        <p><b>Luật hò Đợi:</b> khi một hàng chỉ còn thiếu một số, nút <b>Hò: Đợi!</b> hiện lên. Phải bấm nút này trước thì lúc ra số đó mới được kinh (cả khi để máy dò hộ). Cả phòng sẽ thấy bạn đang đợi số nào. Quên hò đợi thì ván đó không được kinh.</p>
         <p>Sau khi có người báo đúng, mọi người có 5 giây để cùng báo. Vì vậy một ván có thể có nhiều người thắng.</p>
         <H>Làm người quản trò</H>
         <p>Chọn “Người quản trò” ở mục Ai gọi số. Bạn có nút gọi số tiếp theo, đọc lại, tạm dừng và kết thúc ván. Con số luôn do máy bốc ngẫu nhiên, người quản trò không chọn được.</p>

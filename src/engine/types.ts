@@ -34,12 +34,14 @@ export interface GameState {
   players: Player[]; called: number[]; winners: Winner[]
   /** Khi có người báo thắng ở chế độ tự đánh dấu, mở một khoảng ngắn cho người khác cùng báo. */
   claimUntil: number | null
+  /** Ai đã hò "Đợi" và lúc đó đã gọi bao nhiêu số. Phải hò đợi trước khi ra số thắng mới được kinh (máy không cần). */
+  doi?: Record<string, number>
   createdAt: number; startedAt: number | null; endedAt: number | null
 }
 
 export type GameErrorCode =
   | 'BAD_STATUS' | 'NO_NUMBERS_LEFT' | 'NOT_CALLED' | 'NOT_ON_CARD' | 'NOT_MARKED' | 'NOT_YET'
-  | 'CARD_NOT_FOUND' | 'PLAYER_NOT_FOUND' | 'AUTO_MARK' | 'NO_PLAYERS' | 'CLAIM_OPEN' | 'TOO_MANY_CARDS'
+  | 'CARD_NOT_FOUND' | 'PLAYER_NOT_FOUND' | 'AUTO_MARK' | 'NO_PLAYERS' | 'CLAIM_OPEN' | 'TOO_MANY_CARDS' | 'NEED_DOI'
 
 export class GameError extends Error {
   code: GameErrorCode

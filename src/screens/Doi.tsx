@@ -8,7 +8,7 @@ import { mc, useMc } from '../audio/mc'
 import { sfx } from '../audio/sfx'
 import { progress } from '../engine/rules'
 import { connect } from '../online/backend'
-import type { View } from './view'
+import type { Actions, View } from './view'
 
 export interface DoiCall { key: string; name: string; nums: number[]; at: number; mine?: boolean; bot?: boolean }
 interface DoiStore { calls: DoiCall[]; sent: Record<string, string>; push(c: DoiCall): boolean; markSent(deck: string, sig: string): void; reset(): void }
@@ -56,28 +56,27 @@ export function announce(v: View, name: string, nums: number[], opts: { mine?: b
 export function waitingOf(cards: View['decks'][0]['cards'], called: number[], v: View) {
   const set = new Set<number>()
   for (const c of cards) {
-    const hits = v.settings.markMode === 'auto' ? called : c.marks.filter((n) => called.includes(n))
-    const p = progress(c.grid, hits, v.settings)
+    const p = progress(c.grid, called, v.settings)
     if (p.need === 1) p.waiting.forEach((n) => set.add(n))
   }
   return [...set].sort((a, b) => a - b)
 }
 
 /** Nút "Đợi!" cho từng người đang cầm vé trên máy này. */
-export function DoiButtons({ v, called }: { v: View; called: number[] }) {
+export function DoiButtons({ v, a, called }: { v: View; a: Actions; called: number[] }) {
   const sent = useDoi((s) => s.sent), playing = v.status === 'playing' || v.status === 'paused'
   const ready = useMemo(() => v.decks.map((d) => ({ d, nums: waitingOf(d.cards, called, v) })).filter((x) => x.nums.length), [v, called])
   if (!playing || v.claimUntil !== null || !ready.length) return null
   return (
     <div className="space-y-1.5">
       {ready.map(({ d, nums }) => {
-        const sig = nums.join(','), done = sent[d.playerId] === sig
+        const sig = nums.join(','), done = sent[d.playerId] !== undefined
         return (
-          <button key={d.playerId} disabled={done} onClick={() => { useDoi.getState().markSent(d.playerId, sig); announce(v, d.name, nums, { mine: true }) }}
+          <button key={d.playerId} disabled={done} onClick={() => { a.doi(d.playerId); useDoi.getState().markSent(d.playerId, sig); announce(v, d.name, nums, { mine: true }) }}
             className={`flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-lg font-extrabold shadow-lg transition ${done ? 'bg-panel2 text-muted' : 'animate-pulse bg-gold text-plum ring-4 ring-gold/40 hover:animate-none'}`}>
             <Megaphone size={22} />
-            {done ? <span className="text-base">{v.decks.length > 1 ? `${d.name} đã hò đợi` : 'Đã hò đợi'}, chờ số {nums.join(', ')}</span>
-              : <span>Hò: Đợi!{v.decks.length > 1 && ` (${d.name})`} <span className="block text-sm font-semibold">Còn một số nữa: {nums.join(', ')}</span></span>}
+            {done ? <span className="text-base">{v.decks.length > 1 ? `${d.name} đã hò đợi` : 'Đã hò đợi'}, chờ số {nums.join(', ')}, ra là kinh!</span>
+              : <span>Hò: Đợi!{v.decks.length > 1 && ` (${d.name})`} <span className="block text-sm font-semibold">Còn một số: {nums.join(', ')}. Phải hò mới được kinh!</span></span>}
           </button>)
       })}
     </div>

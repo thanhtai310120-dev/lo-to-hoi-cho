@@ -19,6 +19,7 @@ import { usePrefs } from '../store/settings'
 import { go } from '../store/ui'
 import { useShow } from './useShow'
 import type { Actions, View } from './view'
+import { announce, DoiBanner, DoiButtons, useDoiChannel } from './Doi'
 
 const STATUS: Record<View['status'], string> = { waiting: 'Chờ người chơi', ready: 'Sẵn sàng', playing: 'Đang chơi', paused: 'Tạm dừng', finished: 'Đã kết thúc', cancelled: 'Đã hủy' }
 type Show = ReturnType<typeof useShow>
@@ -37,6 +38,15 @@ export function Play({ view: v, actions: a }: { view: View; actions: Actions }) 
   const [botOpen, setBotOpen] = useState<string | null>(null), started = !ready
   const bots = useBotActs(v.people.filter((p) => p.bot && p.cards?.length).map((p) => ({ id: p.id, name: p.name, cards: p.cards!, won: show.settled && v.winners.some((w) => w.playerId === p.id) })), show.called, v.settings, v.id)
   const bot = bots.find((b) => b.id === botOpen)
+  useDoiChannel(v)
+  // Máy chơi cũng hò đợi khi chỉ còn thiếu một số (máy nào cũng tự tính nên không cần gửi qua mạng).
+  const botWaits = bots.filter((b) => b.need === 1 && !b.won).map((b) => `${b.id}:${progress(b.cards[0].grid, b.marks, v.settings).waiting.join(',')}`).join('|')
+  useEffect(() => {
+    if (v.status !== 'playing' || v.claimUntil !== null) return
+    for (const b of bots) if (b.need === 1 && !b.won) announce(v, b.name, progress(b.cards[0].grid, b.marks, v.settings).waiting, { bot: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [botWaits])
+  const doi = <DoiButtons v={v} called={show.called} />
 
   const many = v.decks.length > 1, count = v.decks.reduce((n, d) => n + d.cards.length, 0)
   const flat = v.decks.flatMap((d, di) => d.cards.map((c, i) => ({ d, di, c, i, name: many ? `${d.name}${d.cards.length > 1 ? ` ${c.no}` : ''}` : `Vé ${c.no}` })))
@@ -53,9 +63,9 @@ export function Play({ view: v, actions: a }: { view: View; actions: Actions }) 
       const marks = x.c.marks.filter((n) => show.called.includes(n)), missed = canMark ? show.called.length - marks.length : 0, need = progress(x.c.grid, marks, v.settings).need
       return <button key={x.c.id} role="tab" aria-selected={x === one} onClick={() => setTab(k)} className={`min-h-11 shrink-0 grow whitespace-nowrap rounded-lg px-3 text-sm font-semibold ${x === one ? 'bg-gold text-plum' : 'bg-panel2'}`}>{x.name}{!ready && <span className="font-normal">{missed ? `, sót ${missed}` : need ? `, thiếu ${need}` : ', đủ rồi'}</span>}</button>
     })}</div>}
-    {one && deckHead(one.d)}{one && ticket(one)}
+    {doi}{one && deckHead(one.d)}{one && ticket(one)}
   </div> : <div className="grid items-start gap-4" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${count === 1 ? 320 : 264}px), 1fr))` }}>
-    {watching}{flat.map((x) => <div key={x.c.id} className="mx-auto w-full" style={{ maxWidth: 'calc((100dvh - 90px) * .8)' }}>{many && (x.i === 0 ? deckHead(x.d) : <div className="mb-2 flex min-h-11 items-center font-slab text-lg text-muted">{x.name}</div>)}{ticket(x)}</div>)}
+    {watching}<div className="col-span-full">{doi}</div>{flat.map((x) => <div key={x.c.id} className="mx-auto w-full" style={{ maxWidth: 'calc((100dvh - 90px) * .8)' }}>{many && (x.i === 0 ? deckHead(x.d) : <div className="mb-2 flex min-h-11 items-center font-slab text-lg text-muted">{x.name}</div>)}{ticket(x)}</div>)}
   </div>
   const claimBar = canMark && v.decks.length === 1 && (
     <button className="btn btn-red min-h-14 w-full text-lg" onClick={() => a.claim(v.decks[0].playerId)}><Mic size={20} /> <span>Kinh! <span className="block text-sm font-semibold">Được {Math.max(0, ...v.decks[0].cards.map((c) => completedRows(c.grid, c.marks.filter((n) => show.called.includes(n))).length))} trên {rowsNeeded(v.settings)} hàng cần có</span></span></button>
@@ -66,6 +76,7 @@ export function Play({ view: v, actions: a }: { view: View; actions: Actions }) 
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <DoiBanner />
       <header className="flex items-center gap-2 px-3 py-2 lg:px-5">
         <button className="icon-btn" onClick={() => (ready && v.mode !== 'online') || over ? a.home() : setSheet('leave')} aria-label="Rời ván"><LogOut size={19} className="rotate-180" /></button>
         <div className="min-w-0 flex-1 pl-1"><h1 className="truncate font-slab text-lg leading-tight">{v.title}</h1>

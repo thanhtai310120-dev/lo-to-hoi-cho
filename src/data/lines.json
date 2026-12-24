@@ -1,11 +1,12 @@
 {
-"open":[
+"open": [
 "Xin chào tất cả mọi người! Chào mừng đến với sân khấu Lô Tô, Hội Chợ Việt Nam. Mọi người đã sẵn sàng chưa nào?",
 "Đèn đã sáng, trống đã lên! Kính mời cô bác anh chị em cầm vé trên tay, đêm hội lô tô xin được bắt đầu!",
 "Gần thì ngồi sát, xa thì nhích vô! Lồng bóng đã đầy sáu mươi con số, mình quay nghen bà con!",
 "Một vòng quay, một nụ cười. Chúc mọi người tối nay vừa vui vừa may. Bắt đầu thôi!",
-"Ai có vé giơ tay lên nào! Đông quá trời đông! Vậy thì mình không đợi nữa, vào cuộc thôi!"],
-"intro":[
+"Ai có vé giơ tay lên nào! Đông quá trời đông! Vậy thì mình không đợi nữa, vào cuộc thôi!"
+],
+"intro": [
 "Và con số tiếp theo của chúng ta là",
 "Lồng quay, bóng lăn, xin mời con số",
 "Mọi người chú ý, đây là",
@@ -13,8 +14,9 @@
 "Trống lên nào! Con gì đây?",
 "Ai đang chờ thì nín thở, xin thưa là",
 "Bóng đã ra khỏi lồng, và đó là",
-"Không để mọi người đợi lâu, xin mời"],
-"after":[
+"Không để mọi người đợi lâu, xin mời"
+],
+"after": [
 "Xin mời mọi người cùng kiểm tra vé của mình nhé!",
 "Có ai trúng không, đánh dấu liền tay nào!",
 "Có thì vui, chưa có thì lượt sau mình lại có.",
@@ -22,29 +24,46 @@
 "Nhà nào có rồi, vỗ tay cho sôi động nào!",
 "Nhìn kỹ từng cột nghen, hay bị sót lắm đó.",
 "Bà con uống miếng nước, rồi mình quay tiếp!",
-"Không khí nóng lên rồi đó!"],
-"tense":[
+"Không khí nóng lên rồi đó!"
+],
+"tense": [
 "Có vé chỉ còn thiếu một số thôi! Hồi hộp quá!",
 "Sắp rồi, sắp rồi! Nghe như có ai đang nín thở.",
-"Một số nữa thôi là có chuyện vui đó bà con!"],
-"win":[
+"Một số nữa thôi là có chuyện vui đó bà con!"
+],
+"win": [
 "Ôi tuyệt vời! Chúng ta đã tìm thấy chủ nhân của chiến thắng rồi!",
 "Lô tô! Trúng rồi, trúng rồi! Cho một tràng pháo tay thật lớn nào!",
 "Đã có người thắng! Xin chúc mừng, chúc mừng!",
 "Dừng lồng quay lại! Sân khấu hôm nay đã có người chiến thắng!",
-"May mắn gọi tên rồi đây! Chúc mừng người thắng cuộc!"],
-"claim":["Có người báo lô tô! Vé hợp lệ! Còn ai nữa không, báo nhanh lên nào!"],
-"nowin":["Ván này chưa ai thắng, lộc vẫn còn nguyên trong lồng. Mình làm ván nữa nghen!"],
-"reject":[
+"May mắn gọi tên rồi đây! Chúc mừng người thắng cuộc!"
+],
+"claim": [
+"Có người báo lô tô! Vé hợp lệ! Còn ai nữa không, báo nhanh lên nào!"
+],
+"nowin": [
+"Ván này chưa ai thắng, lộc vẫn còn nguyên trong lồng. Mình làm ván nữa nghen!"
+],
+"reject": [
 "Khoan khoan, vé này chưa đủ điều kiện. Dò lại giúp mình nghen!",
-"Gần tới rồi, mà chưa đủ đâu. Bình tĩnh chờ thêm chút nữa!"],
-"pause":[
+"Gần tới rồi, mà chưa đủ đâu. Bình tĩnh chờ thêm chút nữa!"
+],
+"pause": [
 "Mình tạm nghỉ một chút. Giữ vé cho chắc nghen bà con!",
-"Tạm dừng vài phút, ai khát thì đi uống nước nào!"],
-"resume":[
+"Tạm dừng vài phút, ai khát thì đi uống nước nào!"
+],
+"resume": [
 "Mình quay tiếp thôi! Mọi người về chỗ nào!",
-"Đèn sáng lại rồi, tiếp tục cuộc vui nào!"],
-"close":[
+"Đèn sáng lại rồi, tiếp tục cuộc vui nào!"
+],
+"close": [
 "Cảm ơn mọi người đã tham gia. Hẹn gặp lại trong ván Lô Tô tiếp theo!",
-"Hội tàn nhưng vui chưa tàn. Ở lại làm thêm ván nữa nghen!"]
+"Hội tàn nhưng vui chưa tàn. Ở lại làm thêm ván nữa nghen!"
+],
+"doi": [
+"Có người hò đợi rồi bà con ơi! Hồi hộp quá trời!",
+"Đợi rồi kìa! Một số nữa thôi, lồng quay ơi giúp người ta với!",
+"Nghe tiếng hò đợi rồi đó! Cả phòng nín thở nghen!",
+"Có người đợi một số! Bà con dò vé cho kỹ vào nha!"
+]
 }

@@ -35,7 +35,7 @@ export function GamesGrid() {
 }
 
 function SettingsFields({ m, value, onChange }: { m: Meta; value: Settings; onChange: (s: Settings) => void }) {
-  return <>{m.fields.map((f) => <Row key={f.key} label={f.label} hint={f.hint}><Stepper label={f.label} value={Number(value[f.key])} min={f.min} max={f.max} unit={f.unit} onChange={(n) => onChange({ ...value, [f.key]: n })} /></Row>)}</>
+  return <>{m.fields.map((f) => <Row key={f.key} label={f.label} hint={f.hint}><Stepper label={f.label} step={f.step} value={Number(value[f.key])} min={f.min} max={f.max} unit={f.unit} onChange={(n) => onChange({ ...value, [f.key]: n })} /></Row>)}</>
 }
 
 export function GameSetup({ game }: { game: string }) {

@@ -9,6 +9,15 @@ Game lô tô chạy trên trình duyệt: chơi một mình, chơi chung một m
 - [Kiến trúc và các quyết định kỹ thuật](docs/KIEN_TRUC.md)
 - [Báo cáo kiểm thử](docs/KIEM_THU.md)
 
+## Trò chơi ngày Tết
+
+Ngoài lô tô còn có Tiến Lên, Xì Dzách, Bài Cào, Bầu Cua Tôm Cá, Ô Ăn Quan và Cờ Cá Ngựa. Mỗi trò chơi được ba cách: với máy, nhiều người chung một máy, và online theo bàn.
+
+- Luật từng trò nằm trong `src/games/<trò>.ts` (thuần TypeScript, có máy chơi), giao diện trong `src/games/ui/`.
+- Bàn online chạy qua kênh realtime của Supabase: máy của chủ bàn chạy luật, người khác gửi nước đi. Bài riêng của mỗi người được mã hóa (ECDH + AES-GCM) nên người khác trong kênh không đọc được. Chủ bàn cần giữ trang mở; khóa màn hình thì bàn tạm dừng tới khi mở lại.
+- Khi lắp thêm `supabase/migrations/0002_tet_games.sql` và Edge Function `supabase/functions/games`, bàn mới sẽ tự chạy trên máy chủ (không phụ thuộc máy chủ bàn).
+- Xu chỉ để chơi vui, không đổi ra tiền.
+
 ## Chạy trên máy của bạn
 
 Cần [Node.js](https://nodejs.org) bản LTS (từ 22 trở lên).

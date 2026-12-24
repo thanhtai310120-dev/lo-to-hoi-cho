@@ -56,13 +56,29 @@ const wss = new WebSocketServer({ noServer: true })
 server.on('upgrade', (q, s, h) => { if (!realtime) return s.destroy(); wss.handleUpgrade(q, s, h, (ws) => {
   const v2 = q.url.includes('vsn=2'), send = (join_ref, ref, topic, event, payload) => ws.send(JSON.stringify(v2 ? [join_ref, ref, topic, event, payload] : { join_ref, ref, topic, event, payload }))
   ws.on('message', (m) => {
-    const x = JSON.parse(m), [jr, ref, topic, event, payload] = v2 ? x : [x.join_ref, x.ref, x.topic, x.event, x.payload]
+    let x
+    if (typeof m !== 'string' && m[0] === 3) {
+      // Tin broadcast dạng nhị phân của realtime-js mới: kind, độ dài join_ref, ref, topic, event, metadata, kiểu mã hóa, rồi các trường.
+      const L = [m[1], m[2], m[3], m[4], m[5]], enc = m[6]; let o = 7
+      const take = (n) => { const v = m.subarray(o, o + n).toString(); o += n; return v }
+      const [jr0, ref0, topic0, ev0] = [take(L[0]), take(L[1]), take(L[2]), take(L[3])]; take(L[4])
+      const body = m.subarray(o).toString()
+      x = [jr0 || null, ref0 || null, topic0, 'broadcast', { type: 'broadcast', event: ev0, payload: enc === 1 ? JSON.parse(body) : body }]
+    } else x = JSON.parse(m)
+    const [jr, ref, topic, event, payload] = v2 ? x : [x.join_ref, x.ref, x.topic, x.event, x.payload]
     if (event === 'phx_join') {
       const ch = (payload.config?.postgres_changes ?? []).map((c, i) => ({ ...c, id: i + 1 }))
-      const sub = { ws, room: ch[0]?.filter?.split('eq.')[1], table: ch[0]?.table, push: (d) => send(jr, null, topic, 'postgres_changes', { ids: ch.map((c) => c.id), data: { type: 'UPDATE', schema: 'public', table: 'rooms', commit_timestamp: new Date().toISOString(), errors: null, columns: [{ name: 'id', type: 'uuid' }, { name: 'version', type: 'int8' }], record: d, old_record: { id: d.id } } }) }
+      const sub = { ws, topic, jr, self: !!payload.config?.broadcast?.self, room: ch[0]?.filter?.split('eq.')[1], table: ch[0]?.table, push: (d) => send(jr, null, topic, 'postgres_changes', { ids: ch.map((c) => c.id), data: { type: 'UPDATE', schema: 'public', table: 'rooms', commit_timestamp: new Date().toISOString(), errors: null, columns: [{ name: 'id', type: 'uuid' }, { name: 'version', type: 'int8' }], record: d, old_record: { id: d.id } } }) }
       subs.add(sub); ws.on('close', () => subs.delete(sub))
       send(jr, ref, topic, 'phx_reply', { status: 'ok', response: { postgres_changes: ch } })
       send(jr, null, topic, 'system', { status: 'ok', channel: topic, extension: 'postgres_changes', message: 'Subscribed to PostgreSQL' })
+    } else if (event === 'broadcast') {
+      stats.broadcasts = (stats.broadcasts ?? 0) + 1
+      for (const o of subs) if (o.topic === topic && (o.ws !== ws || o.self)) o.ws.send(JSON.stringify(v2 ? [o.jr, null, topic, 'broadcast', payload] : { join_ref: o.jr, ref: null, topic, event: 'broadcast', payload }))
+      if (ref) send(jr, ref, topic, 'phx_reply', { status: 'ok', response: {} })
+    } else if (event === 'phx_leave') {
+      for (const o of [...subs]) if (o.ws === ws && o.topic === topic) subs.delete(o)
+      send(jr, ref, topic, 'phx_reply', { status: 'ok', response: {} })
     } else send(jr, ref, topic, 'phx_reply', { status: 'ok', response: {} })
   })
 }) })

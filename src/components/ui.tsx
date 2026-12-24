@@ -12,12 +12,12 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     </div>
   )
 }
-export function Stepper({ value, min, max, onChange, unit, label }: { value: number; min: number; max: number; onChange: (n: number) => void; unit?: string; label: string }) {
+export function Stepper({ value, min, max, onChange, unit, label, step = 1 }: { value: number; min: number; max: number; onChange: (n: number) => void; unit?: string; label: string; step?: number }) {
   return (
     <div className="inline-flex items-center rounded-xl bg-panel2 p-1" role="group" aria-label={label}>
-      <button type="button" className="grid size-11 place-items-center rounded-lg hover:bg-panel disabled:opacity-30" disabled={value <= min} onClick={() => onChange(value - 1)} aria-label="Bớt"><Minus size={18} /></button>
+      <button type="button" className="grid size-11 place-items-center rounded-lg hover:bg-panel disabled:opacity-30" disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))} aria-label="Bớt"><Minus size={18} /></button>
       <output className="min-w-16 px-1 text-center font-extrabold tabular-nums whitespace-nowrap">{value}{unit && <span className="font-semibold text-muted"> {unit}</span>}</output>
-      <button type="button" className="grid size-11 place-items-center rounded-lg hover:bg-panel disabled:opacity-30" disabled={value >= max} onClick={() => onChange(value + 1)} aria-label="Thêm"><Plus size={18} /></button>
+      <button type="button" className="grid size-11 place-items-center rounded-lg hover:bg-panel disabled:opacity-30" disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))} aria-label="Thêm"><Plus size={18} /></button>
     </div>
   )
 }

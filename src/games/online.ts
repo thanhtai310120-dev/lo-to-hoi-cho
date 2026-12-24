@@ -1,6 +1,8 @@
 /** Bàn chơi online: vào bàn, nghe thay đổi, gọi máy chủ khi tới hạn, gửi nước đi. */
 import { create } from 'zustand'
 import { callGames, OnlineError, rpc, watchTable } from '../online/backend'
+import { Illegal } from './core/types'
+import { createHosted, hasHostData, hostTable, joinTable, type Relay, type RelayEvents } from './relay'
 import { sfx } from '../audio/sfx'
 import { go, toast } from '../store/ui'
 import type { GameId, Settings } from './core/types'
@@ -29,6 +31,7 @@ interface Store {
   update(name: string, settings: Settings): Promise<boolean>
   leave(): Promise<void>
 }
+let relay: Relay | null = null
 let unwatch: (() => void) | null = null, timer: number | null = null, inflight = false, lastPing = 0, dueWait = 0
 
 export const useTable = create<Store>((set, get) => {
@@ -42,6 +45,7 @@ export const useTable = create<Store>((set, get) => {
   }
   const drop = (code?: string) => {
     unwatch?.(); unwatch = null; if (timer !== null) clearInterval(timer); timer = null
+    relay?.close(); relay = null
     saved.set(null); set({ snap: null, link: 'connecting' })
     if (code) { toast(new OnlineError(code).message, 'error'); go('home') }
   }
@@ -80,29 +84,61 @@ export const useTable = create<Store>((set, get) => {
   }
   const guard = async (f: () => Promise<void>) => {
     set({ busy: true })
-    try { await f(); return true } catch (e) {
+    try { try { await f() } catch (e) { throw e instanceof Illegal ? new OnlineError(e.code) : e } return true } catch (e) {
       if (fatal(e) && get().snap) drop((e as OnlineError).code)
       else { toast(e instanceof Error ? e.message : String(e), 'error'); sfx.error() }
       return false
     } finally { set({ busy: false }) }
   }
   const id = () => get().snap!.table.id
+  const ev: RelayEvents = {
+    snap: (x) => apply(x), link: (l) => set({ link: l }),
+    error: (code) => { toast(new OnlineError(code).message, 'error'); sfx.error() },
+    fatal: (code) => drop(code),
+  }
+  const enterRelay = (r: Relay, name: string) => {
+    relay = r; saved.set(JSON.stringify({ relay: r.code, host: r.isHost, name })); go('table')
+  }
+  const reset = () => { relay?.close(); relay = null; unwatch?.(); unwatch = null; if (timer !== null) clearInterval(timer); timer = null; set({ snap: null, link: 'connecting' }) }
+  const viaServer = async <T>(f: () => Promise<T>, fallback: string[]): Promise<T | null> => {
+    try { return await f() } catch (e) { if (e instanceof OnlineError && fallback.includes(e.code)) return null; throw e }
+  }
   addEventListener('online', () => void ping())
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void ping() })
   return {
     snap: null, skew: 0, link: 'connecting', busy: false,
-    create: (game, name, me, settings) => guard(async () => enter(await rpc<TableSnap>('create_table', { p_game: game, p_name: name, p_display_name: me, p_settings: settings }))),
-    join: (code, me) => guard(async () => enter(await rpc<TableSnap>('join_table', { p_code: code, p_display_name: me }))),
+    create: (game, name, me, settings) => guard(async () => {
+      reset()
+      const s = await viaServer(() => rpc<TableSnap>('create_table', { p_game: game, p_name: name, p_display_name: me, p_settings: settings }), ['TET_SOON'])
+      if (s) enter(s); else enterRelay(await createHosted(game, name, me, settings, ev), me)
+    }),
+    join: (code, me) => guard(async () => {
+      const norm = code.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^([A-Z]+)(\d{4})$/, '$1-$2')
+      reset()
+      if (hasHostData(norm)) return enterRelay(await hostTable(norm, ev), me)
+      const s = await viaServer(() => rpc<TableSnap>('join_table', { p_code: code, p_display_name: me }), ['TET_SOON', 'ROOM_NOT_FOUND'])
+      if (s) enter(s); else enterRelay(await joinTable(norm, me, ev), me)
+    }),
     restore: async () => {
       const t = saved.get(); if (!t || get().snap) return
+      if (t.startsWith('{')) {
+        try { const x = JSON.parse(t); enterRelay(x.host ? await hostTable(x.relay, ev) : await joinTable(x.relay, x.name, ev), x.name) }
+        catch (e) { saved.set(null); if (e instanceof Illegal) toast(new OnlineError(e.code).message, 'error'); go('home') }
+        return
+      }
       try { enter(await rpc<TableSnap>('table_snapshot', { p_table: t })) } catch (e) { if (fatal(e)) saved.set(null); go('home') }
     },
-    act: (move) => guard(async () => apply(await callGames<TableSnap>({ action: 'act', tableId: id(), move }))),
-    start: () => guard(async () => apply(await callGames<TableSnap>({ action: 'start', tableId: id() }))),
-    addBot: () => guard(async () => apply(await rpc<TableSnap>('add_table_bot', { p_table: id() }))),
-    kick: (seat) => guard(async () => apply(await rpc<TableSnap>('kick_seat', { p_table: id(), p_seat: seat }))),
-    update: (name, settings) => guard(async () => apply(await rpc<TableSnap>('update_table', { p_table: id(), p_name: name, p_settings: settings }))),
-    leave: async () => { const t = get().snap?.table.id; drop(); go('home'); if (t) try { await rpc('leave_table', { p_table: t }) } catch { /* máy chủ tự coi là mất kết nối */ } },
+    act: (move) => guard(async () => { if (relay) return relay.act(move); apply(await callGames<TableSnap>({ action: 'act', tableId: id(), move })) }),
+    start: () => guard(async () => { if (relay) return relay.start(); apply(await callGames<TableSnap>({ action: 'start', tableId: id() })) }),
+    addBot: () => guard(async () => { if (relay) return relay.addBot(); apply(await rpc<TableSnap>('add_table_bot', { p_table: id() })) }),
+    kick: (seat) => guard(async () => { if (relay) return relay.kick(seat); apply(await rpc<TableSnap>('kick_seat', { p_table: id(), p_seat: seat })) }),
+    update: (name, settings) => guard(async () => { if (relay) return relay.update(name, settings); apply(await rpc<TableSnap>('update_table', { p_table: id(), p_name: name, p_settings: settings })) }),
+    leave: async () => {
+      const t = get().snap?.table.id, r = relay; relay = null
+      drop(); go('home')
+      if (r) { try { await r.leave() } catch { /* đã rời */ } return }
+      if (t) try { await rpc('leave_table', { p_table: t }) } catch { /* máy chủ tự coi là mất kết nối */ }
+    },
   }
 })
 export const savedTable = saved.get

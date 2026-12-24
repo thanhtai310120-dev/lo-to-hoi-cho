@@ -121,3 +121,10 @@ input, select { font-size: 16px; }
 .hand { display: flex; justify-content: center; padding-top: 22px; }
 .hand > * + * { margin-left: calc(var(--cw) * -0.45); }
 @media (min-width: 640px) { .hand > * + * { margin-left: calc(var(--cw) * -0.3); } }
+/* Trò chơi Tết */
+.flip-in { animation: flip-in .35s ease-out; } @keyframes flip-in { from { rotate: y 90deg } }
+.shake { animation: shake .18s ease-in-out infinite alternate; } @keyframes shake { from { translate: -5px 2px; rotate: -6deg } to { translate: 5px -2px; rotate: 6deg } }
+.pop { animation: pop .4s cubic-bezier(.3, 1.6, .5, 1); } @keyframes pop { from { scale: .3; opacity: 0 } }
+.glow { box-shadow: 0 0 0 3px #ffc629, 0 0 18px #ffc629aa; }
+.trail { animation: trail .5s ease-out; } @keyframes trail { from { box-shadow: inset 0 0 0 40px #ffc62999 } }
+@media (prefers-reduced-motion: reduce) { .flip-in, .shake, .pop, .trail { animation: none; } }

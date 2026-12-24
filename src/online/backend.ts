@@ -24,6 +24,8 @@ const MESSAGES: Record<string, string> = {
   MUST_LEAD_LOWEST: 'Ván đầu phải đánh lá nhỏ nhất của bạn.', MUST_LEAD: 'Bạn đang dẫn bài, phải đánh.', OVER: 'Ván đã kết thúc.', SERVER_ERROR: 'Máy chủ trò chơi gặp lỗi, thử lại giúp mình.',
   UNKNOWN_GAME: 'Trò này chưa có trên máy chủ.', BAD_ACTION: 'Thao tác không hợp lệ.', NOT_SIGNED_IN_GAME: 'Phiên đăng nhập đã hết.',
   ANON_OFF: 'Máy chủ chưa bật đăng nhập ẩn danh (Supabase: Authentication, Sign In / Providers, Allow anonymous sign-ins).',
+  NEED_16: 'Chưa đủ 16 nút, phải rút thêm.', NOT_ENOUGH_XU: 'Bạn không đủ xu cho mức cược này.', ROLL_FIRST: 'Gieo xúc xắc trước đã.',
+  HOST_GONE: 'Chủ bàn đã đóng bàn.', NO_HOST: 'Không tìm thấy bàn, hoặc chủ bàn đang mất kết nối. Kiểm tra lại mã bàn.',
   TET_SOON: 'Bàn online cho trò Tết đang được lắp trên máy chủ, mở trong ít hôm nữa. Bây giờ bạn chơi với máy hoặc chơi chung một máy nhé.',
   NOT_CONFIGURED: 'Bản này chưa nối máy chủ online.', NETWORK: 'Mất kết nối tới máy chủ. Kiểm tra mạng rồi thử lại.',
 }

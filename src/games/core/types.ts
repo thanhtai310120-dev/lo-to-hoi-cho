@@ -56,3 +56,18 @@ export const finish = <S extends BaseState>(s: S, delta: number[], now: number, 
   ...s, over: true, due: now + RESULT_MS, delta, chips: s.chips.map((c, i) => c + (delta[i] ?? 0)), log: [...s.log, line].slice(-12),
 })
 export const say = <S extends BaseState>(s: S, line: string): S => ({ ...s, log: [...s.log, line].slice(-12) })
+
+/** Ai làm cái ở các trò có nhà cái (Xì Dzách, Bài Cào, Bầu Cua). */
+export const CAI_MODES = ['may', 'toi', 'xoay'] as const
+export type CaiMode = (typeof CAI_MODES)[number]
+/** Ghế làm cái của ván mới: -1 là máy (nhà cái riêng), 0 là người thứ nhất (bạn hoặc chủ bàn). */
+export function pickCai(settings: Settings, prevCai: number | null | undefined, n: number): number {
+  const m = oneOf(settings.cai, CAI_MODES, 'may')
+  if (n < 2 || m === 'may') return -1
+  if (m === 'toi') return 0
+  return prevCai === null || prevCai === undefined || prevCai < 0 ? 0 : (prevCai + 1) % n
+}
+/** Tiền cược hợp lệ: ít nhất 1 xu, không quá số xu đang có. */
+export const clampBet = (x: unknown, chips: number) => Math.max(1, Math.min(Math.round(Number(x) || 1), Math.max(1, Math.floor(chips))))
+/** Máy chọn mức cược: gấp 1 đến 3 lần mức gợi ý, không quá số xu. */
+export const botBet = (base: number, chips: number, rng: Rng) => clampBet(base * [1, 1, 2, 3][rng(4)], chips)

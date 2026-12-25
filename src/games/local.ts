@@ -17,6 +17,8 @@ interface Store {
   act(seat: number, move: unknown): boolean
   tick(): void
   next(): void
+  /** Đổi cài đặt cho ván sau (ai làm cái, mức cược). */
+  setSettings(s: Settings): void
   setViewer(seat: number): void
   clear(): void
 }
@@ -43,6 +45,7 @@ export const useLocalGame = create<Store>((set, get) => {
       catch (e) { if (e instanceof Illegal) { toast(errorText(e.code), 'error'); sfx.error(); return false } throw e }
     },
     tick: () => { const s = get().state; if (s) follow(advance(E(), s, fresh, get().settings, Date.now(), cryptoRng)) },
+    setSettings: (x) => { const g = get().game; if (g) set({ settings: engineOf(g)!.clean({ ...get().settings, ...x }) }) },
     next: () => { const s = get().state; if (s?.over) follow(E().start(fresh(), get().settings, s, Date.now(), cryptoRng)) },
     setViewer: (viewer) => set({ viewer }),
     clear: () => set({ state: null, game: null }),

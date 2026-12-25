@@ -1,5 +1,6 @@
 import type { GameId } from './core/types'
-export interface Field { key: string; label: string; min: number; max: number; step?: number; unit?: string; hint?: string }
+export interface Field { key: string; label: string; min?: number; max?: number; step?: number; unit?: string; hint?: string; options?: { v: string; t: string }[] }
+const CAI: Field = { key: 'cai', label: 'Ai làm cái', options: [{ v: 'may', t: 'Máy làm cái' }, { v: 'toi', t: 'Tôi làm cái' }, { v: 'xoay', t: 'Lần lượt' }], hint: 'Tôi làm cái: bạn (hoặc chủ bàn) ăn hay đền cho mọi nhà con. Lần lượt: mỗi ván đổi một người làm cái.' }
 export interface Meta { id: GameId; title: string; blurb: string; color: string; seats: [number, number]; fields: Field[]; rules: string[] }
 export const META: Record<GameId, Meta> = {
   tienlen: {
@@ -16,21 +17,22 @@ export const META: Record<GameId, Meta> = {
   },
   xidach: {
     id: 'xidach', title: 'Xì Dzách', blurb: 'Rút bài sao cho gần 21 nút nhất, đấu với nhà cái. 1 đến 7 người.', color: '#7B2CBF', seats: [1, 7],
-    fields: [{ key: 'bet', label: 'Tiền cược mỗi ván', min: 1, max: 100000, step: 5, unit: 'xu' }, { key: 'turnSec', label: 'Thời gian mỗi lượt', min: 10, max: 90, step: 5, unit: 'giây' }],
+    fields: [CAI, { key: 'bet', label: 'Mức cược gợi ý', min: 1, max: 100000, step: 5, unit: 'xu', hint: 'Mỗi ván, nhà con tự chọn cược bao nhiêu tùy ý' }, { key: 'betSec', label: 'Thời gian đặt cược', min: 5, max: 60, step: 1, unit: 'giây' }, { key: 'turnSec', label: 'Thời gian mỗi lượt', min: 10, max: 90, step: 5, unit: 'giây' }],
     rules: [
-      'Máy giữ cái. Mỗi người được chia 2 lá, lần lượt rút thêm hoặc dằn (dừng). Tối đa 5 lá. Bạn luôn tự bấm Dằn, kể cả khi đã quắc: không ai dằn hộ và người khác không biết bạn quắc cho tới lúc lật bài.',
+      'Chọn máy làm cái, bạn làm cái, hoặc lần lượt mỗi người làm cái một ván. Đầu ván mỗi nhà con tự chọn tiền cược (gõ số hoặc bấm nhanh), không quá số xu đang có.',
+      'Mỗi nhà con được chia 2 lá, lần lượt rút thêm hoặc dằn (dừng). Nhà cái rút sau cùng, phải đủ 15 nút mới được dằn. Tối đa 5 lá. Bạn luôn tự bấm Dằn, kể cả khi đã quắc: không ai dằn hộ và người khác không biết bạn quắc cho tới lúc lật bài.',
       'Lá 2 đến 10 tính theo số, J Q K là 10 nút. A: khi có 2 lá thì là 10 hoặc 11, từ 3 lá trở lên thì là 1 hoặc 10 (tự chọn cách có lợi nhất).',
       'Phải đủ 16 nút mới được dằn. Quá 21 nút là quắc (thua), nhưng nếu nhà cái cũng quắc thì hòa.',
       'Bài đặc biệt từ lớn xuống: Xì bàn (2 lá A) ăn gấp 3, Xì dách (A với 10, J, Q hoặc K) ăn gấp 2, Ngũ linh (5 lá không quá 21) ăn gấp 2. Nhà cái có bài này thì người chơi đền theo đúng mức đó.',
-      'Còn lại so nút với nhà cái: hơn thì ăn tiền cược, kém thì mất, bằng thì hòa. Nhà cái rút tới khi đủ 17 nút.',
+      'Còn lại so nút với nhà cái: hơn thì ăn tiền cược, kém thì mất, bằng thì hòa. Máy làm cái thì rút tới khi đủ 17 nút. Người làm cái ăn hay đền cho từng nhà con.',
       'Hết xu thì được lì xì lại 1.000 xu. Xu chỉ để chơi vui, không đổi ra tiền.',
     ],
   },
   baicao: {
     id: 'baicao', title: 'Bài Cào', blurb: 'Ba lá, so nút với nhà cái. Ba tiên là lớn nhất. 1 đến 8 người.', color: '#B9500A', seats: [1, 8],
-    fields: [{ key: 'bet', label: 'Mức cược cơ bản', min: 1, max: 100000, step: 5, unit: 'xu' }, { key: 'betSec', label: 'Thời gian đặt cược', min: 5, max: 60, step: 1, unit: 'giây' }],
+    fields: [CAI, { key: 'bet', label: 'Mức cược gợi ý', min: 1, max: 100000, step: 5, unit: 'xu', hint: 'Mỗi ván, nhà con tự chọn cược bao nhiêu tùy ý' }, { key: 'betSec', label: 'Thời gian đặt cược', min: 5, max: 60, step: 1, unit: 'giây' }],
     rules: [
-      'Máy giữ cái. Đầu ván mỗi người chọn mức cược (gấp 1, 2, 3 hoặc 5 lần mức cơ bản) rồi bấm chốt.',
+      'Chọn máy làm cái, bạn làm cái, hoặc lần lượt mỗi người làm cái một ván. Đầu ván mỗi nhà con tự chọn tiền cược bao nhiêu tùy ý rồi bấm chốt.',
       'Mỗi người và nhà cái nhận 3 lá. Bạn có thể nặn từng lá cho hồi hộp rồi lật bài.',
       'A là 1 nút, 2 đến 9 theo số, 10 J Q K là 10. Cộng 3 lá, lấy số lẻ hàng đơn vị: 9 nút là cao nhất, 0 nút (bù) là thấp nhất.',
       'Ba tiên (cả 3 lá đều là J, Q, K) lớn hơn mọi bài, ăn gấp 3. Bị nhà cái ba tiên thì mất gấp 3.',
@@ -39,9 +41,10 @@ export const META: Record<GameId, Meta> = {
   },
   baucua: {
     id: 'baucua', title: 'Bầu Cua Tôm Cá', blurb: 'Đặt xu lên linh vật, lắc ba hột và chờ mở đĩa. 1 đến 10 người.', color: '#C8102E', seats: [1, 10],
-    fields: [{ key: 'betSec', label: 'Thời gian đặt cược', min: 5, max: 60, step: 1, unit: 'giây' }],
+    fields: [CAI, { key: 'betSec', label: 'Thời gian đặt cược', min: 5, max: 60, step: 1, unit: 'giây' }],
     rules: [
-      'Sáu linh vật: Nai, Bầu, Gà, Cá, Cua, Tôm. Chọn mệnh giá xu rồi chạm vào linh vật để đặt, chạm nhiều lần để đặt thêm. Đặt được nhiều ô cùng lúc.',
+      'Chọn máy làm cái, bạn làm cái (bạn ăn hay đền cho mọi người), hoặc lần lượt.',
+      'Sáu linh vật: Nai, Bầu, Gà, Cá, Cua, Tôm. Chọn mệnh giá xu (hoặc gõ số tùy ý) rồi chạm vào linh vật để đặt, chạm nhiều lần để đặt thêm. Đặt được nhiều ô cùng lúc.',
       'Hết giờ hoặc mọi người đều chốt thì nhà cái lắc 3 hột.',
       'Mỗi hột ra đúng linh vật bạn đặt thì bạn ăn bằng số tiền đặt ở ô đó (ra 2 hột ăn gấp 2, 3 hột ăn gấp 3). Ô không ra thì mất tiền đặt ô đó.',
       'Không đặt quá số xu đang có. Hết xu thì được lì xì lại 1.000 xu.',

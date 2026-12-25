@@ -22,9 +22,9 @@ export const TurnBar = ({ start, due, now }: { start: number; due: number | null
 
 interface ShellProps {
   title: string; sub?: string; v: BaseState; me: number | null; now: number; children: ReactNode
-  onLeave: () => void; onNext?: () => void; autoNext: boolean; nextLabel?: string; extra?: ReactNode
+  onLeave: () => void; onNext?: () => void; autoNext: boolean; nextLabel?: string; extra?: ReactNode; between?: ReactNode
 }
-export function GameShell({ title, sub, v, me, now, children, onLeave, onNext, autoNext, nextLabel = 'Ván mới', extra }: ShellProps) {
+export function GameShell({ title, sub, v, me, now, children, onLeave, onNext, autoNext, nextLabel = 'Ván mới', extra, between }: ShellProps) {
   const [hide, setHide] = useState(false), seen = useRef({ log: v.log.length, over: v.over, hand: v.hand })
   useEffect(() => {
     const p = seen.current
@@ -40,6 +40,7 @@ export function GameShell({ title, sub, v, me, now, children, onLeave, onNext, a
       <header className="flex items-center gap-2 px-3 py-2">
         <button className="icon-btn" onClick={onLeave} aria-label="Rời bàn"><LogOut size={19} className="rotate-180" /></button>
         <div className="min-w-0 flex-1"><h1 className="truncate font-slab text-lg leading-tight">{title}</h1>{sub && <p className="truncate text-sm text-muted">{sub}</p>}</div>
+        {me !== null && v.chips[me] !== undefined && <span className="rounded-full bg-gold px-2.5 py-1 text-sm font-extrabold whitespace-nowrap text-plum tabular-nums" title="Số xu của bạn">{v.chips[me].toLocaleString('vi-VN')} xu</span>}
         {extra}<MuteButton />
       </header>
       <main className="flex flex-1 flex-col px-2 pb-2 sm:px-4">{children}</main>
@@ -52,6 +53,7 @@ export function GameShell({ title, sub, v, me, now, children, onLeave, onNext, a
                 {s.bot && <Bot size={15} className="text-muted" />}<span className="flex-1 truncate">{s.name}{i === me && ' (bạn)'}</span>
                 <span className={`tabular-nums ${d > 0 ? 'text-[var(--link)]' : d < 0 ? 'text-fest' : 'text-muted'}`}>{fmtXu(d)}</span><span className="w-20 text-right text-sm tabular-nums text-muted">{c.toLocaleString('vi-VN')} xu</span>
               </li>))}</ul>
+            {between && <div className="mt-3 border-t border-line pt-2">{between}</div>}
             <div className="mt-3 flex gap-2">
               <button className="btn btn-soft btn-sm" onClick={() => setHide(true)}>Xem bàn</button>
               {onNext ? <button className="btn btn-gold btn-sm flex-1" onClick={onNext}>{nextLabel}</button>

@@ -1,3 +1,4 @@
+import { Stepper } from '../../components/ui'
 import type { CSSProperties, ReactNode } from 'react'
 import { Bot } from 'lucide-react'
 import { PlayingCard } from './Card'
@@ -39,6 +40,25 @@ export function SeatSwitch({ humans, me, names, setMe, done }: { humans?: number
   return (
     <div className="flex gap-1 overflow-x-auto text-sm" role="tablist" aria-label="Đang chơi cho">
       {humans.map((h) => <button key={h} role="tab" aria-selected={h === me} onClick={() => setMe(h)} className={`shrink-0 rounded-lg px-3 py-1.5 font-bold ${h === me ? 'bg-gold text-plum' : 'bg-black/30'}`}>{names[h]}{done?.(h) ? ' ✓' : ''}</button>)}
+    </div>
+  )
+}
+
+/** Chọn tiền cược ván này: gõ số tùy ý hoặc bấm nhanh. Không quá số xu đang có. */
+export function BetPicker({ chips, value, base, onBet, onReady, ready, busy }: { chips: number; value: number; base: number; onBet: (n: number) => void; onReady: () => void; ready: boolean; busy?: boolean }) {
+  const max = Math.max(1, chips), quick = [...new Set([base, base * 2, base * 5, base * 10].filter((x) => x <= max))].slice(0, 4)
+  if (ready) return <p className="grid min-h-12 place-items-center rounded-xl bg-black/25 text-sm font-semibold">Đã chốt cược {value.toLocaleString('vi-VN')} xu, chờ người khác</p>
+  return (
+    <div className="space-y-2 rounded-2xl bg-black/25 p-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-bold">Cược ván này <span className="font-normal opacity-80">(có {chips.toLocaleString('vi-VN')} xu)</span></span>
+        <Stepper label="Tiền cược ván này" value={Math.min(value, max)} min={1} max={max} step={Math.max(1, base)} unit="xu" onChange={onBet} />
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {quick.map((q) => <button key={q} onClick={() => onBet(q)} className={`min-h-10 flex-1 rounded-lg px-2 text-sm font-extrabold ${value === q ? 'bg-gold text-plum' : 'bg-black/30'}`}>{q.toLocaleString('vi-VN')}</button>)}
+        <button onClick={() => onBet(max)} className={`min-h-10 flex-1 rounded-lg px-2 text-sm font-extrabold ${value === max ? 'bg-fest text-white' : 'bg-black/30'}`}>Tất tay</button>
+      </div>
+      <button className="btn btn-gold w-full" disabled={busy} onClick={onReady}>Chốt cược {Math.min(value, max).toLocaleString('vi-VN')} xu</button>
     </div>
   )
 }

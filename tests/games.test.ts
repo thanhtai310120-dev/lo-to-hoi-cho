@@ -29,6 +29,13 @@ describe('mọi trò: máy chơi hết ván', () => {
         expect(s.over).toBe(true)
         s.chips.forEach((c, i) => expect(c).toBe(1000 + s.delta[i]))
         if (id === 'tienlen' || id === 'oanquan' || id === 'cangua') expect(s.delta.reduce((a, b) => a + b, 0)).toBe(0)
+        if (id === 'xidach' || id === 'baicao' || id === 'baucua') {
+          // Một người làm cái: tổng ăn thua cả bàn bằng 0.
+          const E2 = { ...E, autoNext: false }, rng = seeded(g + 99), ss = seats(Math.max(2, n)), st = E.clean({ ...E.defaults, cai: g % 2 ? 'toi' : 'xoay' })
+          let x = E.start(ss, st, null, 0, rng), t = 0
+          for (let k = 0; k < 3000 && !x.over; k++) { t = Math.max(t + 1, x.due ?? t + 1); x = advance(E2, x, () => ss, st, t, rng) }
+          expect(x.over).toBe(true); expect((x as unknown as { cai: number }).cai).toBe(0); expect(x.delta.reduce((a, b) => a + b, 0)).toBe(0)
+        }
         expect(JSON.parse(JSON.stringify(E.view(s, 0)))).toBeTruthy()
       }
     })
@@ -48,7 +55,7 @@ describe('Xì Dzách', () => {
   it('chưa đủ 16 nút không được dằn', () => {
     const E = ENGINES.xidach, rng = seeded(3)
     let s = E.start([{ id: 'a', name: 'A', bot: false, chips: 1000 }], E.defaults, null, 0, rng)
-    s = { ...s, hands: [C('5♠ 6♥')], stood: [false], dealer: C('10♠ 7♥'), turn: 0, over: false }
+    s = { ...s, phase: 'play', hands: [C('5♠ 6♥')], stood: [false], dealer: C('10♠ 7♥'), turn: 0, over: false }
     expect(() => E.act(s, 0, { stand: true }, 1, rng)).toThrow('NEED_16')
   })
 })
@@ -57,12 +64,43 @@ describe('Xì Dzách: người chơi tự dằn', () => {
   it('quắc hay đủ 21 vẫn chờ người chơi tự bấm Dằn', () => {
     const E = ENGINES.xidach, rng = seeded(4)
     let s = E.start([{ id: 'a', name: 'A', bot: false, chips: 1000 }, { id: 'b', name: 'B', bot: false, chips: 1000 }], E.defaults, null, 0, rng)
-    s = { ...s, hands: [C('K♠ 9♥'), C('10♠ 7♥')], stood: [false, false], dealer: C('10♦ 7♣'), turn: 0, over: false, deck: [C('5♦')[0], ...s.deck] }
+    s = { ...s, phase: 'play', hands: [C('K♠ 9♥'), C('10♠ 7♥')], stood: [false, false], dealer: C('10♦ 7♣'), turn: 0, over: false, deck: [C('5♦')[0], ...s.deck] }
     s = E.act(s, 0, { hit: true }, 1, rng)
     expect(s.turn).toBe(0); expect(s.stood[0]).toBe(false)
     expect(() => E.act(s, 0, { hit: true }, 2, rng)).toThrow('QUAC')
     s = E.act(s, 0, { stand: true }, 3, rng); expect(s.turn).toBe(1)
     expect(JSON.stringify(E.view(s, 1))).not.toContain('Quắc')
+  })
+})
+
+describe('Làm cái và tự chọn cược', () => {
+  it('Xì Dzách: bạn làm cái, nhà con cược tùy ý, bạn rút và dằn', () => {
+    const E = ENGINES.xidach, rng = seeded(7), ss: Seat[] = [{ id: 'me', name: 'Tôi', bot: false, chips: 1000 }, { id: 'b', name: 'B', bot: false, chips: 300 }]
+    let s = E.start(ss, E.clean({ ...E.defaults, cai: 'toi' }), null, 0, rng)
+    expect(s.cai).toBe(0); expect(() => E.act(s, 0, { bet: 50 }, 1, rng)).toThrow('BAD_STATUS')
+    s = E.act(s, 1, { bet: 999 }, 1, rng); expect(s.bets[1]).toBe(300)
+    s = E.act(s, 1, { bet: 120 }, 1, rng); s = E.act(s, 1, { ready: true }, 2, rng)
+    if (s.over) return
+    expect(s.phase).toBe('play')
+    s = { ...s, hands: [[], C('10♠ 9♥')], dealer: C('10♦ 6♣'), stood: [true, false], turn: 1, deck: [C('2♦')[0], ...s.deck] }
+    s = E.act(s, 1, { stand: true }, 3, rng); expect(s.turn).toBe(-1); expect(E.actor(s)).toBe(0)
+    expect((E.view(s, 0) as { mine: number[] }).mine).toEqual(C('10♦ 6♣')); expect((E.view(s, 1) as { dealer: unknown }).dealer).toBeNull()
+    s = E.act(s, 0, { hit: true }, 4, rng); expect(total(s.dealer)).toBe(18)
+    s = E.act(s, 0, { stand: true }, 5, rng); expect(s.over).toBe(true); expect(s.delta).toEqual([-120, 120])
+  })
+  it('Bài Cào: cược tùy ý, ba tiên ăn gấp 3', () => {
+    const E = ENGINES.baicao, rng = seeded(2)
+    let s = E.start([{ id: 'a', name: 'A', bot: false, chips: 1000 }], E.defaults, null, 0, rng)
+    s = E.act(s, 0, { bet: 77 }, 1, rng); s = E.act(s, 0, { ready: true }, 2, rng)
+    s = { ...s, hands: [C('J♠ Q♥ K♦')], dealer: C('9♠ 9♥ A♦') }; s = E.act(s, 0, { flip: true }, 3, rng)
+    expect(s.delta).toEqual([231])
+  })
+  it('Bầu Cua: bạn làm cái thì ăn đền cho cả bàn', () => {
+    const E = ENGINES.baucua, rng = seeded(5)
+    let s = E.start([{ id: 'a', name: 'A', bot: false, chips: 1000 }, { id: 'b', name: 'B', bot: false, chips: 1000 }], E.clean({ cai: 'toi' }), null, 0, rng)
+    expect(() => E.act(s, 0, { bet: 1, amt: 10 }, 1, rng)).toThrow('BAD_STATUS')
+    s = E.act(s, 1, { bet: 2, amt: 137 }, 1, rng); s = E.act(s, 1, { ready: true }, 2, rng)
+    s = E.tick({ ...s, dice: [2, 2, 0] }, s.due!, rng); expect(s.delta).toEqual([-274, 274])
   })
 })
 

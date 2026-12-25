@@ -7,7 +7,7 @@ import { go, toast } from '../../store/ui'
 import { inviteLink } from '../../screens/Lobby'
 import type { GameId, Seat, Settings } from '../core/types'
 import { engineOf } from '../registry'
-import { META, GAME_ORDER, type Meta } from '../meta'
+import { META, GAME_ORDER, type Field, type Meta } from '../meta'
 import { localDue, useLocalGame } from '../local'
 import { useTable } from '../online'
 import { useWallet } from '../wallet'
@@ -39,8 +39,18 @@ export function GamesGrid() {
   )
 }
 
+function FieldInput({ f, value, onChange }: { f: Field; value: Settings; onChange: (s: Settings) => void }) {
+  return f.options ? <Segmented label={f.label} value={String(value[f.key] ?? f.options[0].v)} options={f.options} onChange={(x) => onChange({ ...value, [f.key]: x })} />
+    : <Stepper label={f.label} step={f.step} value={Number(value[f.key])} min={f.min ?? 0} max={f.max ?? 100} unit={f.unit} onChange={(n) => onChange({ ...value, [f.key]: n })} />
+}
 function SettingsFields({ m, value, onChange }: { m: Meta; value: Settings; onChange: (s: Settings) => void }) {
-  return <>{m.fields.map((f) => <Row key={f.key} label={f.label} hint={f.hint}><Stepper label={f.label} step={f.step} value={Number(value[f.key])} min={f.min} max={f.max} unit={f.unit} onChange={(n) => onChange({ ...value, [f.key]: n })} /></Row>)}</>
+  return <>{m.fields.map((f) => <Row key={f.key} label={f.label} hint={f.hint}><FieldInput f={f} value={value} onChange={onChange} /></Row>)}</>
+}
+/** Chỉnh nhanh cho ván sau trong bảng kết quả: ai làm cái, hoặc mức cược của bàn (trò không có nhà cái). */
+function NextHand({ m, value, onChange }: { m: Meta; value: Settings; onChange: (s: Settings) => void }) {
+  const hasCai = m.fields.some((f) => f.key === 'cai'), list = m.fields.filter((f) => (hasCai ? f.key === 'cai' : f.key === 'bet'))
+  if (!list.length) return null
+  return <div className="space-y-2"><p className="text-sm font-bold text-muted">Ván sau</p>{list.map((f) => <div key={f.key} className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm font-semibold">{f.label}</span><FieldInput f={f} value={value} onChange={onChange} /></div>)}</div>
 }
 
 export function GameSetup({ game }: { game: string }) {
@@ -91,7 +101,7 @@ export function GameSetup({ game }: { game: string }) {
 
 /** Ván trên máy này. Bài giấu thì che màn hình khi đổi người cầm máy. */
 export function LocalGame() {
-  const { state, game, viewer, act, tick, next, setViewer, mode } = useLocalGame(), now = useNow(), [shown, setShown] = useState<number | null>(null)
+  const { state, game, viewer, act, tick, next, setViewer, mode, settings, setSettings } = useLocalGame(), now = useNow(), [shown, setShown] = useState<number | null>(null)
   const due = state ? localDue() : null
   useEffect(() => { if (!state) { go('home'); return } if (due === null) return; const t = setTimeout(tick, Math.max(0, due - Date.now()) + 20); return () => clearTimeout(t) }, [state, due, tick])
   if (!state || !game) return null
@@ -99,7 +109,8 @@ export function LocalGame() {
   const cover = E.hidden && humans.length > 1 && shown !== viewer && !state.over
   return (
     <GameShell title={META[game].title} sub={`Ván ${state.hand}, ${mode === 'solo' ? 'chơi với máy' : 'chung một máy'}`} v={state} me={viewer} now={now} autoNext={E.autoNext}
-      onLeave={() => { useLocalGame.getState().clear(); go('g', game) }} onNext={E.autoNext ? undefined : next}>
+      onLeave={() => { useLocalGame.getState().clear(); go('g', game) }} onNext={E.autoNext ? undefined : next}
+      between={<NextHand m={META[game]} value={settings} onChange={setSettings} />}>
       {cover ? <div className="felt grid flex-1 place-items-center rounded-3xl p-6 text-center text-paper">
         <div><p className="font-slab text-3xl">Tới lượt {state.seats[viewer].name}</p><p className="mt-2">Đưa máy cho {state.seats[viewer].name}, người khác đừng nhìn nhé.</p>
           <button className="btn btn-gold mt-5" onClick={() => setShown(viewer)}>Tôi là {state.seats[viewer].name}, xem bài</button></div></div>
@@ -128,6 +139,7 @@ export function OnlineTable() {
   return (
     <GameShell title={s.table.name} sub={`${s.table.code}, ván ${v.hand}${me < 0 ? ', bạn đang chờ ván sau' : ''}`} v={v} me={me < 0 ? null : me} now={now} autoNext={E.autoNext}
       onLeave={() => void t.leave()} onNext={s.me.isHost && !E.autoNext ? () => void t.start() : undefined}
+      between={s.me.isHost ? <NextHand m={m} value={s.table.settings} onChange={(x) => void t.update(s.table.name, x)} /> : undefined}
       extra={<>{linkIcon}{s.me.isHost && v.over && s.seats.length < s.table.maxSeats && <button className="icon-btn" onClick={() => void t.addBot()} aria-label="Thêm máy chơi"><Bot size={18} /></button>}<button className="btn btn-soft btn-sm" onClick={() => void copy()}>Mời</button></>}>
       {waiting.length > 0 && <p className="mb-1 text-center text-xs text-muted">Chờ ván sau: {waiting.map((x) => x.name).join(', ')}</p>}
       <Board v={v} me={me < 0 ? null : me} act={(mv) => void t.act(mv)} now={now} busy={t.busy} />

@@ -148,7 +148,7 @@ export function botMove(s: TLState, seat: number): TLMove {
 export const tienlen: Engine<TLState, TLMove> = {
   id: 'tienlen', name: 'Tiến Lên', min: 2, max: 4, autoNext: false, hidden: true,
   defaults: { bet: 10, turnSec: 30 },
-  clean: (r) => ({ bet: clampInt(r.bet, 1, 1000, 10), turnSec: clampInt(r.turnSec, 10, 90, 30) }),
+  clean: (r) => ({ bet: clampInt(r.bet, 1, 100000, 10), turnSec: clampInt(r.turnSec, 10, 90, 30) }),
   start(seats: Seat[], settings: Settings, prev, now, rng: Rng) {
     const deck = shuffled(rng), n = seats.length
     const hands = seats.map((_, i) => deck.slice(i * 13, i * 13 + 13).sort((a, b) => a - b))

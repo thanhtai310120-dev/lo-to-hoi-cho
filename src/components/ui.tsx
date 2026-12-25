@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, Minus, Plus, Settings, Volume2, VolumeX, X } from 'lucide-react'
 import { usePrefs } from '../store/settings'
 import { go, useUI } from '../store/ui'
@@ -13,10 +13,26 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   )
 }
 export function Stepper({ value, min, max, onChange, unit, label, step = 1 }: { value: number; min: number; max: number; onChange: (n: number) => void; unit?: string; label: string; step?: number }) {
+  // Ô số gõ tay được: gõ xong (rời ô hoặc nhấn Enter) thì lấy số trong khoảng cho phép.
+  const [draft, setDraft] = useState<string | null>(null)
+  const commit = () => {
+    if (draft === null) return
+    const n = Math.round(Number(draft.replace(/[^0-9-]/g, '')))
+    setDraft(null)
+    if (draft.trim() !== '' && Number.isFinite(n)) onChange(Math.min(max, Math.max(min, n)))
+  }
+  const width = `${Math.max(2, String(max).length) + 1}ch`
   return (
     <div className="inline-flex items-center rounded-xl bg-panel2 p-1" role="group" aria-label={label}>
       <button type="button" className="grid size-11 place-items-center rounded-lg hover:bg-panel disabled:opacity-30" disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))} aria-label="Bớt"><Minus size={18} /></button>
-      <output className="min-w-16 px-1 text-center font-extrabold tabular-nums whitespace-nowrap">{value}{unit && <span className="font-semibold text-muted"> {unit}</span>}</output>
+      <label className="flex min-w-16 cursor-text items-center justify-center gap-1 rounded-lg px-1 focus-within:bg-panel focus-within:ring-2 focus-within:ring-gold">
+        <input type="text" inputMode="numeric" enterKeyHint="done" aria-label={`${label} (gõ số từ ${min} đến ${max})`} value={draft ?? String(value)}
+          placeholder={String(value)} onFocus={() => setDraft('')}
+          onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, '').slice(0, String(max).length))}
+          onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') { setDraft(null); (e.target as HTMLInputElement).blur() } }}
+          className="bg-transparent text-center font-extrabold tabular-nums outline-none placeholder:text-paper/45" style={{ width }} />
+        {unit && <span className="font-semibold whitespace-nowrap text-muted">{unit}</span>}
+      </label>
       <button type="button" className="grid size-11 place-items-center rounded-lg hover:bg-panel disabled:opacity-30" disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))} aria-label="Thêm"><Plus size={18} /></button>
     </div>
   )

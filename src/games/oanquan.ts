@@ -95,7 +95,7 @@ export function botMove(s: Pick<OQState, 'cells' | 'quan'>, seat: number): OQMov
 export const oanquan: Engine<OQState, OQMove> = {
   id: 'oanquan', name: 'Ô Ăn Quan', min: 2, max: 2, autoNext: false, hidden: false,
   defaults: { bet: 50, turnSec: 30 },
-  clean: (r) => ({ bet: clampInt(r.bet, 1, 1000, 50), turnSec: clampInt(r.turnSec, 10, 90, 30) }),
+  clean: (r) => ({ bet: clampInt(r.bet, 1, 100000, 50), turnSec: clampInt(r.turnSec, 10, 90, 30) }),
   start(seats: Seat[], settings, prev, now) {
     const first = prev ? (prev.delta[0] < 0 ? 0 : prev.delta[1] < 0 ? 1 : prev.hand % 2) : 0
     const s: OQState = {

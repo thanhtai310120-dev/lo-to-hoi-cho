@@ -91,7 +91,7 @@ export function botHorse(s: Pick<CNState, 'colors' | 'horses'>, seat: number, di
 export const cangua: Engine<CNState, CNMove> = {
   id: 'cangua', name: 'Cờ Cá Ngựa', min: 2, max: 4, autoNext: false, hidden: false,
   defaults: { bet: 50, horses: 2, turnSec: 20 },
-  clean: (r) => ({ bet: clampInt(r.bet, 1, 1000, 50), horses: clampInt(r.horses, 1, 4, 2), turnSec: clampInt(r.turnSec, 5, 60, 20) }),
+  clean: (r) => ({ bet: clampInt(r.bet, 1, 100000, 50), horses: clampInt(r.horses, 1, 4, 2), turnSec: clampInt(r.turnSec, 5, 60, 20) }),
   start(seats: Seat[], settings, prev, now) {
     const n = seats.length, colors = n === 2 ? [0, 2] : seats.map((_, i) => i)
     const first = prev ? (prev.delta.findIndex((d) => d > 0) + 1) % n : 0

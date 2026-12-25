@@ -72,7 +72,7 @@ export const botWantsHit = (h: number[], r = Math.random()) => total(h) < 16 || 
 export const xidach: Engine<XDState, XDMove> = {
   id: 'xidach', name: 'Xì Dzách', min: 1, max: 7, autoNext: true, hidden: true,
   defaults: { bet: 20, turnSec: 25 },
-  clean: (r) => ({ bet: clampInt(r.bet, 1, 1000, 20), turnSec: clampInt(r.turnSec, 10, 90, 25) }),
+  clean: (r) => ({ bet: clampInt(r.bet, 1, 100000, 20), turnSec: clampInt(r.turnSec, 10, 90, 25) }),
   start(seats: Seat[], settings, prev, now, rng) {
     const deck = shuffled(rng), n = seats.length
     const hands = seats.map((_, i) => [deck[i * 2], deck[i * 2 + 1]]), dealer = [deck[n * 2], deck[n * 2 + 1]]

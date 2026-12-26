@@ -1,6 +1,8 @@
 # Trò Chơi Dân Gian Việt
 
-**Chơi ngay:** https://thanhtai310120-dev.github.io/tro-choi-dan-gian-viet/
+**Chơi ngay:** https://tro-choi-dan-gian-viet.vercel.app/
+
+Trang trên Vercel chỉ là cổng vào (`vercel/index.html`): mỗi lần mở nó nạp bản mới nhất của web từ GitHub Pages (https://thanhtai310120-dev.github.io/tro-choi-dan-gian-viet/), nên chỉ cần đẩy mã lên `main` là cả hai link cùng cập nhật.
 
 Bản này chạy trên GitHub Pages (tự build mỗi lần đẩy mã lên nhánh `main`) và dùng dự án Supabase `lo-to-hoi-cho`. Khóa trong `.env.production` là khóa publishable, được phép công khai.
 

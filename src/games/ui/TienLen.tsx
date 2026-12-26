@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Bot, Lightbulb } from 'lucide-react'
+import { Lightbulb } from 'lucide-react'
 import { beats, botMove, comboOf, describe, type TLState, type TLView } from '../tienlen'
 import { PlayingCard } from './Card'
 import { TurnBar } from './Shell'
+import { SeatTag } from './common'
 
 const PLACE = ['Nhất', 'Nhì', 'Ba', 'Bét']
 export function TienLenBoard({ v, me, act, now, busy }: { v: TLView; me: number | null; act: (m: unknown) => void; now: number; busy?: boolean }) {
@@ -18,26 +19,25 @@ export function TienLenBoard({ v, me, act, now, busy }: { v: TLView; me: number 
   const suggest = () => { if (me === null) return; const m = botMove({ ...(v as unknown as TLState), hands: v.seats.map((_, i) => (i === me ? mine : [])) }, me); setSel('play' in m ? m.play : []) }
   const play = () => { if (ok) { act({ play: sel }); setSel([]) } }
   const seatBox = (i: number) => {
-    const turn = v.turn === i && !v.over, pl = place(i)
+    const turn = v.turn === i && !v.over, pl = place(i), cong = (v.cong ?? []).includes(i)
     return (
-      <div key={i} className={`min-w-0 flex-1 rounded-xl px-2 py-1.5 ${turn ? 'bg-gold/90 text-plum' : 'bg-black/25'}`}>
-        <p className="flex items-center gap-1 truncate text-sm font-extrabold">{v.seats[i].bot && <Bot size={14} />}<span className="truncate">{v.seats[i].name}</span></p>
-        <p className="flex items-center gap-1.5 text-xs font-semibold">
-          {pl ? <span className="rounded bg-gold px-1.5 text-plum">{pl}</span> : <><PlayingCard back style={{ '--cw': '14px' } as React.CSSProperties} /> {v.counts[i]} lá</>}
-          {v.passed[i] && !pl && <span className="rounded bg-black/40 px-1.5 text-paper">Bỏ lượt</span>}
-        </p>
-        {turn && <TurnBar start={v.turnStart} due={v.due} now={now} />}
+      <div key={i} className="min-w-0 flex-1 basis-0">
+        <SeatTag name={v.seats[i].name} bot={v.seats[i].bot} active={turn} turn={{ start: v.turnStart, due: v.due, now }}>
+          {cong ? <span className="tet-chip red">Cóng</span> : pl ? <span className="tet-chip gold">{pl}</span>
+            : <span className="flex items-center gap-1"><PlayingCard back style={{ '--cw': '11px', borderWidth: 1 } as React.CSSProperties} />{v.counts[i]}</span>}
+          {v.passed[i] && !pl && !cong && <span className="tet-chip">Bỏ</span>}
+        </SeatTag>
       </div>)
   }
   return (
     <div className="felt mx-auto flex w-full max-w-4xl flex-1 flex-col gap-2 rounded-3xl p-2 text-paper sm:p-4">
       <div className="flex gap-1.5">{others.map(seatBox)}</div>
-      <section className="flex min-h-40 flex-1 flex-col items-center justify-center gap-2" aria-live="polite">
+      <section className="mat flex min-h-44 flex-1 flex-col items-center justify-center gap-2 px-3 py-4" aria-live="polite">
         {v.trick ? <>
-          <div className="flex justify-center" style={{ '--cw': 'clamp(44px, 11vw, 74px)' } as React.CSSProperties}>{v.trick.cards.map((c, k) => <PlayingCard key={c} c={c} style={{ marginLeft: k ? 'calc(var(--cw) * -0.35)' : 0 }} />)}</div>
-          <p className="text-sm font-semibold">{v.seats[v.trick.by].name}: {describe(v.trick.cards)}</p>
-        </> : !v.over && <p className="rounded-xl bg-black/25 px-4 py-2 font-semibold">{v.seats[v.turn].name} {me === v.turn ? '(bạn) ' : ''}dẫn bài</p>}
-        <p className="max-w-md text-center text-xs opacity-80">{v.log.at(-1)}</p>
+          <div key={v.trick.cards.join()} className="pop flex justify-center" style={{ '--cw': 'clamp(50px, 13vw, 84px)' } as React.CSSProperties}>{v.trick.cards.map((c, k) => <PlayingCard key={c} c={c} style={{ marginLeft: k ? 'calc(var(--cw) * -0.38)' : 0, rotate: `${(k - (v.trick!.cards.length - 1) / 2) * 4}deg` }} />)}</div>
+          <p className="rounded-full bg-[#2a1208]/80 px-3 py-1 text-sm font-bold text-[#fbf1dc]">{v.seats[v.trick.by].name}: {describe(v.trick.cards)}</p>
+        </> : !v.over && <p className="font-slab text-xl text-[#5b1a12]">{v.seats[v.turn].name} {me === v.turn ? '(bạn) ' : ''}dẫn bài</p>}
+        <p className="muted-ink max-w-md text-center text-xs font-semibold">{v.log.at(-1)}</p>
       </section>
       {v.over && v.reveal && me !== null && <p className="text-center text-sm">Ván đã xong.</p>}
       {me !== null && <>
@@ -46,8 +46,8 @@ export function TienLenBoard({ v, me, act, now, busy }: { v: TLView; me: number 
           <span className="truncate text-right opacity-90">{hint}</span>
         </div>
         {myTurn && <TurnBar start={v.turnStart} due={v.due} now={now} />}
-        <div className="hand overflow-x-auto pb-1" style={{ '--cw': 'min(76px, calc((100vw - 40px) / 7.6))' } as React.CSSProperties}>
-          {mine.map((c) => <PlayingCard key={c} c={c} sel={sel.includes(c)} onClick={() => setSel((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))} />)}
+        <div className="fan overflow-x-auto pb-2" style={{ '--cw': 'min(80px, calc((100vw - 56px) / 7.6))' } as React.CSSProperties}>
+          {mine.map((c, k) => { const mid = (mine.length - 1) / 2, d = k - mid; return <PlayingCard key={c} c={c} sel={sel.includes(c)} style={{ '--k': d, '--k2': d * d } as React.CSSProperties} onClick={() => setSel((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))} /> })}
           {!mine.length && <p className="py-6 text-center font-semibold">{place(me) ? `Bạn về ${place(me)!.toLowerCase()}!` : 'Hết bài'}</p>}
         </div>
         <div className="flex gap-2">

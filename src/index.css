@@ -108,17 +108,6 @@ input, select { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition: none !important; } }
 
 /* Lá bài: tự vẽ, không dùng hình có bản quyền. --cw là bề rộng lá. */
-.pcard { position: relative; flex: none; width: var(--cw, 56px); aspect-ratio: 5 / 7; border-radius: 9%; background: #fffdf6; color: #1d1330;
-  box-shadow: 0 1px 0 #0003, 0 3px 8px #0004; border: 1px solid #0002; container-type: inline-size; user-select: none; transition: translate .12s; padding: 0; }
-.pcard.red { color: #c8102e; }
-.pcard .r { position: absolute; top: 5%; left: 8%; display: flex; flex-direction: column; align-items: center; font: 800 27cqw/1 var(--font-sans); letter-spacing: -.04em; }
-.pcard .r i { font-style: normal; font-size: 21cqw; margin-top: 2cqw; }
-.pcard .big { position: absolute; inset: auto 6% 6% auto; font: 400 52cqw/1 var(--font-sans); }
-.pcard.face .big { font: 400 40cqw/1 var(--font-slab); }
-.pcard.sel { translate: 0 -22%; box-shadow: 0 0 0 3px #ffc629, 0 6px 12px #0006; }
-.pcard.back { background: repeating-linear-gradient(45deg, #b00d20 0 6px, #d7182a 6px 12px); border: 3px solid #fff4dc; }
-.pcard.back::after { content: ""; position: absolute; inset: 14%; border: 2px solid #ffc629; border-radius: 6%; }
-.felt { background: radial-gradient(120% 90% at 50% 40%, #1f7a58, #0c4732 70%, #08321f); border: 6px solid #6b3f1d; box-shadow: inset 0 0 0 2px #ffc62955, 0 10px 30px #0006; }
 .hand { display: flex; justify-content: center; padding-top: 22px; }
 .hand > * + * { margin-left: calc(var(--cw) * -0.45); }
 @media (min-width: 640px) { .hand > * + * { margin-left: calc(var(--cw) * -0.3); } }
@@ -129,3 +118,92 @@ input, select { font-size: 16px; }
 .glow { box-shadow: 0 0 0 3px #ffc629, 0 0 18px #ffc629aa; }
 .trail { animation: trail .5s ease-out; } @keyframes trail { from { box-shadow: inset 0 0 0 40px #ffc62999 } }
 @media (prefers-reduced-motion: reduce) { .flip-in, .shake, .pop, .trail { animation: none; } }
+
+/* ───────────── Trò chơi Tết: mâm sơn mài, chiếu cói, lá bài in lại ───────────── */
+:root.tet, :root.tet[data-scene="day"] {
+  --sky: radial-gradient(900px 520px at 50% -8%, #6a1524 0%, transparent 70%),
+         radial-gradient(circle at 1px 1px, #e2b04a1c 1px, transparent 1.6px) 0 0 / 22px 22px,
+         linear-gradient(#2a0810, #14040a 70%);
+  --ink: #fbf1dc; --muted: #dcb99a; --panel: #3b0d16; --panel2: #561623; --line: #e2b04a38; --link: #f6d98b;
+  --lac: #45101a; --gold-leaf: #e2b04a; --gold-lite: #f6d98b; --mat-red: #a8141f;
+  background: #14040a; color-scheme: dark;
+}
+:root.tet .panel { background: linear-gradient(#41101a, #320b13); border-color: #e2b04a40; box-shadow: inset 0 1px 0 #ffffff0d, 0 10px 24px #0006; }
+:root.tet .btn-gold { --edge: #7d5414; background: linear-gradient(#fde7a8, #e9bb57 55%, #c4922f); color: #3a0b12; }
+:root.tet .btn-soft { --edge: #22060b; background: linear-gradient(#6c1a27, #4b101b); color: var(--gold-lite); box-shadow: 0 4px 0 var(--edge), inset 0 0 0 1px #e2b04a55; }
+:root.tet .btn:disabled { opacity: .55; filter: saturate(.3); }
+:root.tet .icon-btn { background: linear-gradient(#5a1522, #3d0e17); color: var(--gold-lite); box-shadow: inset 0 0 0 1px #e2b04a44; }
+:root.tet .field { background: #2a0810; border-color: #e2b04a30; }
+:root.tet h1.font-slab, :root.tet h2.font-slab { color: var(--gold-lite); }
+
+/* Mâm sơn mài: nền đỏ thẫm, viền vàng lá, góc có hoa văn. */
+.felt {
+  position: relative;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23e2b04a' stroke-width='1.6' opacity='.75'%3E%3Cpath d='M4 34V4h30'/%3E%3Cpath d='M10 28V10h18'/%3E%3Cpath d='M10 10c8 2 12 6 14 14'/%3E%3Ccircle cx='10' cy='10' r='3' fill='%23e2b04a'/%3E%3C/g%3E%3C/svg%3E") top 6px left 6px / 46px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23e2b04a' stroke-width='1.6' opacity='.75' transform='rotate(90 30 30)'%3E%3Cpath d='M4 34V4h30'/%3E%3Cpath d='M10 28V10h18'/%3E%3Cpath d='M10 10c8 2 12 6 14 14'/%3E%3Ccircle cx='10' cy='10' r='3' fill='%23e2b04a'/%3E%3C/g%3E%3C/svg%3E") top 6px right 6px / 46px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23e2b04a' stroke-width='1.6' opacity='.75' transform='rotate(270 30 30)'%3E%3Cpath d='M4 34V4h30'/%3E%3Cpath d='M10 28V10h18'/%3E%3Cpath d='M10 10c8 2 12 6 14 14'/%3E%3Ccircle cx='10' cy='10' r='3' fill='%23e2b04a'/%3E%3C/g%3E%3C/svg%3E") bottom 6px left 6px / 46px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23e2b04a' stroke-width='1.6' opacity='.75' transform='rotate(180 30 30)'%3E%3Cpath d='M4 34V4h30'/%3E%3Cpath d='M10 28V10h18'/%3E%3Cpath d='M10 10c8 2 12 6 14 14'/%3E%3Ccircle cx='10' cy='10' r='3' fill='%23e2b04a'/%3E%3C/g%3E%3C/svg%3E") bottom 6px right 6px / 46px no-repeat,
+    radial-gradient(circle at 30% 20%, #ffffff10 0 1px, transparent 1.5px) 0 0 / 9px 9px,
+    radial-gradient(110% 75% at 50% 32%, #74192a 0%, #4a111c 48%, #2b080f 100%);
+  border: 2px solid #c9973c;
+  box-shadow: inset 0 0 0 5px #2b080f, inset 0 0 0 6.5px #e2b04a70, inset 0 40px 80px #ffffff08, 0 18px 40px #000b;
+}
+/* Chiếu cói trải giữa mâm: chỗ đánh bài, có viền vải đỏ chỉ vàng. */
+.mat {
+  position: relative; color: #2a1208; border-radius: 22px; margin: 9px;
+  background:
+    repeating-linear-gradient(90deg, #00000014 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(0deg, #fff3 0 2px, transparent 2px 5px),
+    radial-gradient(120% 90% at 50% 40%, #f0d6a0, #d6ac67 90%);
+  border: 2px solid var(--gold-leaf, #e2b04a);
+  box-shadow: 0 0 0 6px var(--mat-red, #a8141f), 0 0 0 7.5px var(--gold-leaf, #e2b04a), 0 12px 26px #000a, inset 0 0 36px #7a4a1866;
+}
+.mat .muted-ink { color: #6b4320; }
+
+/* Ghế ngồi: ảnh đại diện tròn, vòng vàng đếm giờ khi tới lượt. */
+.seat { display: flex; min-width: 0; align-items: center; gap: .5rem; padding: .3rem .65rem .3rem .3rem; border-radius: 999px 18px 18px 999px;
+  background: linear-gradient(#2a0810e6, #1a0509e6); box-shadow: inset 0 0 0 1px #e2b04a40, 0 4px 10px #0006; color: var(--ink); }
+.seat.active { box-shadow: inset 0 0 0 2px var(--gold-lite, #f6d98b), 0 0 20px #e2b04a70; background: linear-gradient(#5c1523, #3a0c15); }
+.seat.me { box-shadow: inset 0 0 0 1.5px var(--gold-leaf, #e2b04a), 0 4px 10px #0006; }
+.seat .ava { position: relative; display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff;
+  font: 400 18px/1 var(--font-slab); background: var(--c, #8c2331); box-shadow: inset 0 -4px 8px #0005, inset 0 0 0 2px #ffffff40; }
+.seat.active .ava::before { content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  background: conic-gradient(var(--gold-lite, #f6d98b) calc(var(--p, 1) * 1turn), #ffffff1f 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); }
+.seat .ava .badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #1a0509; color: var(--gold-lite, #f6d98b); box-shadow: 0 0 0 1.5px #e2b04a; }
+.coin { display: inline-block; width: .95em; height: .95em; border-radius: 50%; vertical-align: -.12em; background: radial-gradient(circle at 35% 30%, #fff6c8, #f2c14e 45%, #b9851d); box-shadow: inset 0 0 0 1.5px #a8741a, inset 0 0 0 3px #f8dc84; }
+.xu-badge { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .3rem .75rem .3rem .45rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums;
+  color: #3a0b12; background: linear-gradient(#fde7a8, #e2b04a); box-shadow: inset 0 -2px 0 #b8862f, 0 3px 8px #0006; }
+.tet-chip { border-radius: 6px; padding: .05rem .4rem; font-size: 11px; font-weight: 800; background: #00000059; color: var(--ink); }
+.tet-chip.gold { background: linear-gradient(#fde7a8, #e2b04a); color: #3a0b12; }
+.tet-chip.red { background: #d7262e; color: #fff; }
+
+/* Lá bài: giấy ngà, góc có số và chất ở hai đầu, J Q K có khung riêng. Mặt sau sơn đỏ hoa văn vàng. */
+.pcard { position: relative; flex: none; width: var(--cw, 56px); aspect-ratio: 5 / 7; border-radius: 9%; color: #1b1430; padding: 0;
+  background: linear-gradient(160deg, #fffdf7 0%, #fbf3e0 100%); border: 1px solid #cdbb93;
+  box-shadow: 0 1px 0 #0003, 0 4px 10px #0005; container-type: inline-size; user-select: none; transition: translate .14s, rotate .14s, box-shadow .14s; }
+.pcard.red { color: #c3121f; }
+.pcard .r, .pcard .r2 { position: absolute; display: flex; flex-direction: column; align-items: center; font: 800 25cqw/1 var(--font-sans); letter-spacing: -.05em; }
+.pcard .r { top: 5%; left: 7%; } .pcard .r2 { bottom: 5%; right: 7%; rotate: 180deg; }
+.pcard .r i, .pcard .r2 i { font-style: normal; font-size: 19cqw; margin-top: 1cqw; }
+.pcard .big { position: absolute; inset: 0; display: grid; place-items: center; font: 400 46cqw/1 var(--font-sans); }
+.pcard.face .big { inset: 19% 20%; border-radius: 6cqw; font: 400 36cqw/1 var(--font-slab);
+  background: linear-gradient(160deg, #fff1d2, #f3d58e); box-shadow: inset 0 0 0 1.5cqw currentColor, inset 0 0 0 3cqw #fffaf0; }
+.pcard.face .big small { display: block; font: 400 18cqw/1 var(--font-sans); }
+.pcard.sel { translate: 0 -24%; box-shadow: 0 0 0 3px var(--gold-lite, #f6d98b), 0 10px 18px #000a; }
+.pcard.back { border: 2px solid #fff1d6; color: transparent;
+  background: radial-gradient(circle, #f6d98b 0 7%, #c9973c 7.5% 10%, transparent 10.5%),
+    repeating-linear-gradient(45deg, transparent 0 4px, #e2b04a50 4px 5px), repeating-linear-gradient(-45deg, transparent 0 4px, #e2b04a50 4px 5px),
+    linear-gradient(150deg, #b2182a, #7b0c18); }
+.pcard.back::after { content: ""; position: absolute; inset: 9%; border: 1.5px solid #e2b04acc; border-radius: 6%; }
+/* Quạt bài trên tay: lá giữa thẳng, hai bên nghiêng nhẹ. */
+.fan { display: flex; justify-content: center; padding: 26px 14px 24px; }
+.fan > * { rotate: calc(var(--k, 0) * 1.5deg); translate: 0 calc(var(--k2, 0) * 0.55px); transform-origin: 50% 120%; }
+.fan > .sel { translate: 0 calc(var(--k2, 0) * 0.55px - 24%); }
+.fan > * + * { margin-left: calc(var(--cw) * -0.5); }
+@media (min-width: 640px) { .fan > * + * { margin-left: calc(var(--cw) * -0.34); } }
+/* Đĩa sứ men lam để lắc bầu cua. */
+.plate { border-radius: 999px; background: radial-gradient(closest-side, #ffffff 0 62%, #eef3ff 63% 72%, #2c5aa0 73% 76%, #f7f9ff 77% 88%, #2c5aa0 89% 92%, #dfe7f7 93%);
+  box-shadow: 0 10px 24px #000a, inset 0 -6px 12px #0002; }
+@media (max-width: 480px) { .seat { gap: .4rem; padding-right: .45rem; } .seat .ava { width: 34px; height: 34px; font-size: 15px; } }

@@ -12,13 +12,13 @@ export function BaiCaoBoard({ v: raw, me, act, now, busy, humans, setMe, local }
   const xu = (n: number) => n.toLocaleString('vi-VN')
   return (
     <div className="felt mx-auto flex w-full max-w-4xl flex-1 flex-col gap-2 rounded-3xl p-2 text-paper sm:p-4">
-      {iAmCai ? <p className="rounded-xl bg-gold/90 px-3 py-1.5 text-center font-extrabold text-plum">Bạn làm cái: ăn hoặc đền cho từng nhà con</p>
-        : <section className="flex flex-col items-center gap-1 pt-1" aria-label="Nhà cái">
-          <p className="font-slab text-lg">{v.cai < 0 ? 'Nhà cái (máy)' : `Nhà cái: ${v.seats[v.cai].name}`} {v.dealer && <span className="font-sans text-sm font-bold">· {scoreName(v.dealer)}</span>}</p>
+      {iAmCai ? <p className="mat !my-3 px-3 py-2 text-center font-slab text-lg text-[#5b1a12]">Bạn làm cái: ăn hoặc đền cho từng nhà con</p>
+        : <section className="mat flex min-h-36 flex-col items-center justify-center gap-1.5 px-3 py-3" aria-label="Nhà cái">
+          <p className="font-slab text-lg text-[#5b1a12]">{v.cai < 0 ? 'Nhà cái (máy)' : `Nhà cái: ${v.seats[v.cai].name}`} {v.dealer && <span className="font-sans text-sm font-extrabold text-[#2a1208]">· {scoreName(v.dealer)}</span>}</p>
           <CardRow cards={v.dealer} count={betting ? 0 : 3} />
-          {betting && <p className="text-sm font-semibold">Đang chờ nhà con đặt cược</p>}
+          {betting && <p className="muted-ink text-sm font-semibold">Đang chờ nhà con đặt cược</p>}
         </section>}
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {v.seats.map((s, i) => i === me ? null : (
           <SeatTag key={s.id} name={s.name} bot={s.bot} chips={v.chips[i]} delta={v.over ? v.delta[i] : null}>
             {i === v.cai ? <Pill tone="gold">Làm cái</Pill> : <>

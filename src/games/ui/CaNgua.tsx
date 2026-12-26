@@ -47,16 +47,16 @@ export function CaNguaBoard({ v: raw, me, act, now, busy }: BoardProps) {
   }))
   const pos = (r: number, c: number) => ({ gridRow: r + 1, gridColumn: c + 1 })
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-2 text-paper">
+    <div className="felt mx-auto flex w-full max-w-xl flex-1 flex-col gap-3 rounded-3xl p-3 text-paper sm:p-4">
       <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         {v.seats.map((s, i) => (
-          <div key={s.id} className={`flex min-w-0 items-center gap-2 rounded-xl px-2 py-1.5 ${v.turn === i && !v.over ? 'bg-gold/90 text-plum' : 'bg-black/25'}`}>
+          <div key={s.id} className={`seat !rounded-2xl ${v.turn === i && !v.over ? 'active' : ''}`}>
             <span className="size-4 shrink-0 rounded-full ring-2 ring-white" style={{ background: HORSE_COLORS[v.colors[i]] }} aria-label={`Màu ${COLOR_NAMES[v.colors[i]]}`} />
             <span className="min-w-0 flex-1"><b className="flex items-center gap-1 truncate text-sm">{s.bot && <Bot size={13} />}{s.name}{i === me && ' (bạn)'}</b>
               <span className="text-xs font-semibold">{v.horses[i].filter((r) => r >= TRACK).length}/{v.horses[i].length} về chuồng</span></span>
           </div>))}
       </div>
-      <div className="relative mx-auto grid aspect-square w-full max-w-[min(100%,70dvh)] grid-cols-15 grid-rows-[repeat(15,minmax(0,1fr))] gap-[2px] rounded-2xl bg-[#35104a] p-1.5" style={{ gridTemplateColumns: 'repeat(15, minmax(0, 1fr))' }}>
+      <div className="relative mx-auto grid aspect-square w-full max-w-[min(100%,70dvh)] grid-cols-15 grid-rows-[repeat(15,minmax(0,1fr))] gap-[2px] rounded-2xl bg-[radial-gradient(circle,#4a111c,#24060c)] p-1.5 shadow-[0_0_0_3px_#e2b04a,0_16px_30px_#000b]" style={{ gridTemplateColumns: 'repeat(15, minmax(0, 1fr))' }}>
         {[0, 1, 2, 3].map((k) => { const [r, c] = stableCell(k, 0); return <span key={`s${k}`} className="rounded-xl opacity-85 ring-4 ring-inset ring-white/25" style={{ gridRow: `${r} / span 4`, gridColumn: `${c} / span 4`, background: HORSE_COLORS[k] }} /> })}
         {cells.map((x) => <span key={x.key} className="rounded-[4px]" style={{ ...pos(x.r, x.c), background: x.bg }} />)}
         <span className="grid place-items-center p-1" style={{ gridRow: '7 / span 3', gridColumn: '7 / span 3' }}><Die n={v.die ?? v.rolled} className={`w-full ${v.die ? 'pop' : 'opacity-70'}`} key={`${v.turn}-${v.die}`} /></span>

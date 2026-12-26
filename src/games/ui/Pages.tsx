@@ -22,19 +22,21 @@ const Rules = ({ m }: { m: Meta }) => <>{m.rules.map((r, i) => <p key={i}>{r}</p
 /** Lưới trò chơi Tết ở trang chủ. */
 export function WalletBadge() {
   const xu = useWallet((w) => w.xu)
-  return <span className="rounded-full bg-gold px-3 py-1 text-sm font-extrabold text-plum tabular-nums" title="Ví xu dùng chung cho mọi trò, chỉ để chơi vui">Ví: {xu.toLocaleString('vi-VN')} xu</span>
+  return <span className="xu-badge text-sm" title="Ví xu dùng chung cho mọi trò, chỉ để chơi vui"><i className="coin" />Ví {xu.toLocaleString('vi-VN')}</span>
 }
 export function GamesGrid() {
   return (
     <section className="w-full max-w-md lg:max-w-2xl" aria-label="Trò chơi ngày Tết">
-      <h2 className="mb-2 flex items-center justify-between gap-2 font-slab text-xl">Trò chơi ngày Tết <WalletBadge /></h2>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {GAME_ORDER.map((id) => { const m = META[id], ready = !!engineOf(id); return (
-          <li key={id}><button disabled={!ready} onClick={() => go('g', id)} className="flex min-h-16 w-full items-center gap-2 rounded-xl bg-panel p-2 text-left hover:bg-panel2 disabled:opacity-55">
-            <span className="grid size-12 shrink-0 place-items-center rounded-lg" style={{ background: m.color }}><GameIcon id={id} className="size-10" /></span>
-            <span className="min-w-0"><b className="block leading-tight">{m.title}</b>{!ready && <span className="text-xs text-muted">Sắp có</span>}</span>
-          </button></li>) })}
-      </ul>
+      <div className="felt rounded-3xl px-3 pt-3 pb-4">
+        <h2 className="mb-3 flex items-center justify-between gap-2 px-1 font-slab text-xl text-[#f6d98b]">Trò chơi ngày Tết <WalletBadge /></h2>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {GAME_ORDER.map((id) => { const m = META[id], ready = !!engineOf(id); return (
+            <li key={id}><button disabled={!ready} onClick={() => go('g', id)} className="group flex min-h-[68px] w-full items-center gap-2.5 rounded-2xl bg-[linear-gradient(#2c0911,#1c060b)] p-2 text-left text-[#fbf1dc] shadow-[inset_0_0_0_1px_#e2b04a44,0_4px_10px_#0007] transition hover:shadow-[inset_0_0_0_1.5px_#f6d98b,0_6px_16px_#000a] active:scale-[.98] disabled:opacity-55">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl shadow-[inset_0_0_0_2px_#ffffff40,0_3px_6px_#0006] transition group-hover:-rotate-3" style={{ background: m.color }}><GameIcon id={id} className="size-10" /></span>
+              <span className="min-w-0"><b className="block leading-tight">{m.title}</b><span className="text-[11px] text-[#dcb99a]">{ready ? `${m.seats[0] === m.seats[1] ? m.seats[0] : `${m.seats[0]}–${m.seats[1]}`} người` : 'Sắp có'}</span></span>
+            </button></li>) })}
+        </ul>
+      </div>
     </section>
   )
 }
@@ -68,8 +70,11 @@ export function GameSetup({ game }: { game: string }) {
   const localBots = Math.min(bots, max - people.length)
   return (
     <Page title={m.title} back="home">
-      <p className="mb-3 text-muted text-pretty">{m.blurb}</p>
-      <p className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted"><WalletBadge /> {mode === 'local' ? 'Chơi chung một máy thì mỗi người tạm có 1.000 xu, không tính vào ví.' : 'Thắng thua ván nào cũng cộng trừ vào ví, dùng chung cho mọi trò.'}</p>
+      <div className="felt mb-4 flex items-center gap-4 rounded-3xl p-4 pr-5">
+        <span className="grid size-20 shrink-0 place-items-center rounded-2xl shadow-[inset_0_0_0_2px_#ffffff45,0_0_0_3px_#e2b04a,0_8px_18px_#000a]" style={{ background: m.color }}><GameIcon id={m.id} className="size-16" /></span>
+        <div className="min-w-0"><p className="text-pretty text-[#fbf1dc]">{m.blurb}</p><p className="mt-2"><WalletBadge /></p></div>
+      </div>
+      <p className="mb-3 text-sm text-muted">{mode === 'local' ? 'Chơi chung một máy thì mỗi người tạm có 1.000 xu, không tính vào ví.' : 'Thắng thua ván nào cũng cộng trừ vào ví, dùng chung cho mọi trò.'}</p>
       <Segmented label="Cách chơi" value={mode} onChange={setMode} options={[{ v: 'solo', t: 'Chơi với máy' }, { v: 'local', t: 'Chung một máy' }, { v: 'online', t: 'Chơi online' }]} />
       <section className="panel mt-3 divide-y divide-line px-5 py-2">
         {mode === 'solo' && <><Row label="Tên của bạn"><input className="field max-w-52" value={name} maxLength={24} onChange={(e) => set({ name: e.target.value })} placeholder="Bạn" /></Row>

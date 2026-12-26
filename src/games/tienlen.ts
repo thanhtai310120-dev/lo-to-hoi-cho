@@ -12,6 +12,8 @@ export interface TLState extends BaseState {
   trick: Trick | null
   passed: boolean[]
   done: number[]
+  /** Người bị cóng (úng bài): còn nguyên 13 lá khi đã có người về nhất. Không đánh tiếp, bị phạt gấp đôi. */
+  cong: number[]
   /** Ván đầu: phải đánh lá nhỏ nhất (thường là 3 bích). */
   mustHave: number | null
   turnStart: number
@@ -76,20 +78,27 @@ const nextFrom = (s: TLState, from: number, ok: (i: number) => boolean) => {
   for (let k = 1; k <= n; k++) { const i = (from + k) % n; if (ok(i)) return i }
   return null
 }
-const alive = (s: TLState, i: number) => !s.done.includes(i)
+const alive = (s: TLState, i: number) => !s.done.includes(i) && !(s.cong ?? []).includes(i)
 
 function newTrick(s: TLState, leader: number, now: number): TLState {
   return { ...s, trick: null, passed: s.seats.map(() => false), turn: leader, turnStart: now, due: dueFor(s, leader, now) }
 }
 const dueFor = (s: TLState, seat: number, now: number) => now + (s.seats[seat].bot ? BOT_MS() : (s.settings.turnSec as number) * 1000)
 
+const LADDER: Record<number, number[]> = { 4: [3, 1, -1, -3], 3: [2, 0, -2], 2: [2, -2], 1: [0] }
+/** Tính xu cuối ván. Người bị cóng đền người về nhất gấp đôi mức bét; những người còn lại tính theo thứ hạng của họ. */
+export function payout(n: number, done: number[], cong: number[], u: number): { order: number[]; delta: number[] } {
+  const rest = Array.from({ length: n }, (_, i) => i).filter((i) => !done.includes(i) && !cong.includes(i))
+  const ranked = [...done, ...rest], order = [...ranked, ...cong], delta = Array(n).fill(0)
+  const ladder = LADDER[ranked.length] ?? LADDER[2]
+  ranked.forEach((seat, place) => { delta[seat] = ladder[place] * u })
+  const fine = 2 * LADDER[n][0] * u
+  for (const c of cong) { delta[c] -= fine; delta[ranked[0]] += fine }
+  return { order, delta }
+}
 function settle(s: TLState, now: number): TLState {
-  const order = [...s.done, ...s.seats.map((_, i) => i).filter((i) => !s.done.includes(i))]
-  const u = s.settings.bet as number, n = s.seats.length
-  const table = n === 4 ? [3, 1, -1, -3] : n === 3 ? [2, 0, -2] : [2, -2]
-  const delta = s.seats.map(() => 0); order.forEach((seat, place) => { delta[seat] = table[place] * u })
-  const out = finish({ ...s, done: order, trick: null }, delta, now, `${s.seats[order[0]].name} về nhất!`)
-  return out
+  const { order, delta } = payout(s.seats.length, s.done, s.cong ?? [], s.settings.bet as number)
+  return finish({ ...s, done: order, trick: null }, delta, now, `${s.seats[order[0]].name} về nhất!`)
 }
 
 function play(s: TLState, seat: number, cards: number[], now: number): TLState {
@@ -104,7 +113,14 @@ function play(s: TLState, seat: number, cards: number[], now: number): TLState {
   const chop = s.trick && (combo.kind !== s.trick.combo.kind || combo.len !== s.trick.combo.len)
   let x: TLState = { ...s, hands: s.hands.map((h, i) => (i === seat ? h.filter((c) => !cards.includes(c)) : h)), trick: { cards, combo, by: seat }, mustHave: null, last: { seat, cards } }
   x = say(x, `${s.seats[seat].name}${chop ? ' chặt bằng' : ' đánh'} ${describe(cards)}`)
-  if (!x.hands[seat].length) { x = { ...x, done: [...x.done, seat] }; x = say(x, `${s.seats[seat].name} hết bài, về thứ ${x.done.length}!`) }
+  if (!x.hands[seat].length) {
+    x = { ...x, done: [...x.done, seat] }; x = say(x, `${s.seats[seat].name} hết bài, về thứ ${x.done.length}!`)
+    if (x.done.length === 1) {
+      // Đã có người về nhất: ai còn nguyên 13 lá là cóng, không được đánh tiếp.
+      const cong = x.seats.map((_, i) => i).filter((i) => i !== seat && x.hands[i].length === 13)
+      if (cong.length) { x = { ...x, cong }; x = say(x, `${cong.map((i) => x.seats[i].name).join(', ')} bị cóng (còn nguyên 13 lá), phạt gấp đôi!`) }
+    }
+  }
   if (x.seats.filter((_, i) => alive(x, i)).length <= 1) return settle(x, now)
   const next = nextFrom(x, seat, (i) => alive(x, i) && !x.passed[i])
   if (next === null || next === seat) return newTrick(x, alive(x, seat) ? seat : nextFrom(x, seat, (i) => alive(x, i))!, now)
@@ -157,7 +173,7 @@ export const tienlen: Engine<TLState, TLMove> = {
     const s: TLState = {
       game: 'tienlen', hand: (prev?.hand ?? 0) + 1, seats, chips: seats.map((x) => x.chips), due: null, over: false, delta: seats.map(() => 0),
       log: [prev ? `Ván mới, ${seats[first].name} đi trước.` : `${seats[first].name} có ${label(lowest)}, đi trước.`], settings,
-      hands, turn: first, trick: null, passed: seats.map(() => false), done: [], mustHave: prev ? null : lowest, turnStart: now, last: null,
+      hands, turn: first, trick: null, passed: seats.map(() => false), done: [], cong: [], mustHave: prev ? null : lowest, turnStart: now, last: null,
     }
     return { ...s, due: dueFor(s, first, now) }
   },

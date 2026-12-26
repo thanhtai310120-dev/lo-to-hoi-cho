@@ -8,8 +8,13 @@ export function XiDachBoard({ v: raw, me, act, now, busy, humans, setMe, local }
   const myTurn = me !== null && !v.over && !betting && (iAmCai ? v.turn < 0 : v.turn === me)
   const need = iAmCai ? STAND_MIN.cai : STAND_MIN.con
   const caiLabel = v.cai < 0 ? 'Nhà cái (máy)' : iAmCai ? 'Bạn làm cái' : `Nhà cái: ${v.seats[v.cai].name}`
+  const canCheck = iAmCai && myTurn && (t >= STAND_MIN.cai || mine.length >= 5)
   const status = (i: number) => {
     if (i === v.cai) return <Pill tone="gold">Làm cái</Pill>
+    const chk = v.checked?.[i]
+    if (!v.over && chk !== null && chk !== undefined && v.shown?.[i]) return <><Pill>{v.bets[i].toLocaleString('vi-VN')} xu</Pill><Pill tone={chk > 0 ? 'gold' : chk < 0 ? 'red' : 'dark'}>Đã xét: {handName(v.shown[i]!)}</Pill></>
+    if (iAmCai && myTurn && !betting) return <><Pill>{v.bets[i].toLocaleString('vi-VN')} xu · {v.counts[i]} lá</Pill>
+      <button className="tet-chip gold !px-2 !py-1 !text-xs disabled:opacity-40" disabled={!canCheck || busy} onClick={() => act({ check: i })} aria-label={`Xét bài ${v.seats[i].name}`}>Xét bài</button></>
     if (betting) return <><Pill>{v.bets[i].toLocaleString('vi-VN')} xu</Pill>{v.ready[i] && <Pill tone="gold">Xong</Pill>}</>
     if (v.over && v.reveal) return <><Pill>{v.bets[i].toLocaleString('vi-VN')} xu</Pill><Pill tone={v.delta[i] > 0 ? 'gold' : v.delta[i] < 0 ? 'red' : 'dark'}>{handName(v.reveal[i])}</Pill></>
     return <><Pill>{v.bets[i].toLocaleString('vi-VN')} xu</Pill><Pill>{v.stood[i] ? `Dằn ${v.counts[i]} lá` : `${v.counts[i]} lá`}</Pill></>
@@ -23,13 +28,13 @@ export function XiDachBoard({ v: raw, me, act, now, busy, humans, setMe, local }
   }
   return (
     <div className="felt mx-auto flex w-full max-w-4xl flex-1 flex-col gap-2 rounded-3xl p-2 text-paper sm:p-4">
-      {!iAmCai && <section className="flex flex-col items-center gap-1 pt-1" aria-label="Nhà cái">
-        <p className="font-slab text-lg">{caiLabel} {v.dealer && <span className="font-sans text-sm font-bold">· {handName(v.dealer)}</span>}</p>
-        {betting ? <p className="text-sm font-semibold">Đang chờ nhà con đặt cược</p> : <CardRow cards={v.dealer} count={v.dealerCount} />}
-        {v.turn < 0 && !v.over && !betting && <p className="text-sm font-semibold">Nhà cái đang rút bài…</p>}
+      {!iAmCai && <section className="mat flex min-h-36 flex-col items-center justify-center gap-1.5 px-3 py-3" aria-label="Nhà cái">
+        <p className="font-slab text-lg text-[#5b1a12]">{caiLabel} {v.dealer && <span className="font-sans text-sm font-extrabold text-[#2a1208]">· {handName(v.dealer)}</span>}</p>
+        {betting ? <p className="muted-ink text-sm font-semibold">Đang chờ nhà con đặt cược</p> : <CardRow cards={v.dealer} count={v.dealerCount} />}
+        {v.turn < 0 && !v.over && !betting && <p className="muted-ink text-sm font-semibold">Nhà cái đang rút bài…</p>}
       </section>}
-      {iAmCai && <p className="rounded-xl bg-gold/90 px-3 py-1.5 text-center font-extrabold text-plum">Bạn làm cái: ăn hoặc đền cho từng nhà con</p>}
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+      {iAmCai && <p className="mat !my-3 px-3 py-2 text-center font-slab text-lg text-[#5b1a12]">Bạn làm cái: ăn hoặc đền cho từng nhà con</p>}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {v.seats.map((s, i) => i === me ? null : (
           <SeatTag key={s.id} name={s.name} bot={s.bot} chips={v.chips[i]} active={!betting && v.turn === i && !v.over} delta={v.over ? v.delta[i] : null} turn={{ start: v.turnStart, due: v.due, now }}>{status(i)}</SeatTag>))}
       </div>
@@ -42,10 +47,11 @@ export function XiDachBoard({ v: raw, me, act, now, busy, humans, setMe, local }
         </div>
         {myTurn && v.due && <span className="block h-1.5 overflow-hidden rounded-full bg-black/30"><span className="block h-full rounded-full bg-gold" style={{ width: `${Math.max(0, Math.min(1, (v.due - now) / Math.max(1, v.due - v.turnStart))) * 100}%` }} /></span>}
         {!betting && mine.length > 0 && <div className="py-1"><CardRow cards={mine} size="min(84px, calc((100vw - 48px) / 5.2))" overlap={0.25} /></div>}
+        {iAmCai && myTurn && <p className="text-center text-xs font-semibold text-[var(--gold-lite)]">{t >= STAND_MIN.cai ? 'Chạm "Xét bài" ở từng nhà để lật từng người, hoặc lật hết một lần.' : `Rút thêm cho đủ ${STAND_MIN.cai} nút rồi mới xét bài.`}</p>}
         {betting && !iAmCai ? <BetPicker chips={v.chips[me]} value={v.bets[me]} base={base} ready={v.ready[me]} busy={busy} onBet={(n) => act({ bet: n })} onReady={() => act({ ready: true })} />
           : myTurn ? <div className="flex gap-2">
-            <button className="btn btn-soft flex-1" disabled={busy || t < need} onClick={() => act({ stand: true })}>{t < need ? `Chưa đủ ${need} nút` : iAmCai ? 'Dằn, lật bài' : 'Dằn'}</button>
-            <button className="btn btn-gold flex-[1.4]" disabled={busy || mine.length >= 5 || t > 21} onClick={() => act({ hit: true })}>{mine.length >= 5 ? 'Đủ 5 lá' : t > 21 ? 'Đã quắc' : 'Rút thêm'}</button>
+            <button className="btn btn-soft flex-1" disabled={busy || (t < need && mine.length < 5 && t <= 21)} onClick={() => act({ stand: true })}>{t < need && mine.length < 5 && t <= 21 ? `Chưa đủ ${need} nút` : iAmCai ? 'Lật hết còn lại' : 'Dằn'}</button>
+            <button className="btn btn-gold flex-[1.4]" disabled={busy || mine.length >= 5 || t >= 21} onClick={() => act({ hit: true })}>{mine.length >= 5 ? 'Đủ 5 lá' : t >= 21 ? 'Đủ 21' : 'Rút thêm'}</button>
           </div> : <p className="grid min-h-12 place-items-center rounded-xl bg-black/25 text-center text-sm font-semibold">{waitText()}</p>}
       </>}
     </div>

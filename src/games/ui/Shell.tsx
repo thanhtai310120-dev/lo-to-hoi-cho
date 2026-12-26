@@ -39,14 +39,14 @@ export function GameShell({ title, sub, v, me, now, children, onLeave, onNext, a
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center gap-2 px-3 py-2">
         <button className="icon-btn" onClick={onLeave} aria-label="Rời bàn"><LogOut size={19} className="rotate-180" /></button>
-        <div className="min-w-0 flex-1"><h1 className="truncate font-slab text-lg leading-tight">{title}</h1>{sub && <p className="truncate text-sm text-muted">{sub}</p>}</div>
-        {me !== null && v.chips[me] !== undefined && <span className="rounded-full bg-gold px-2.5 py-1 text-sm font-extrabold whitespace-nowrap text-plum tabular-nums" title="Số xu của bạn">{v.chips[me].toLocaleString('vi-VN')} xu</span>}
+        <div className="min-w-0 flex-1"><h1 className="truncate font-slab text-xl leading-tight">{title}</h1>{sub && <p className="truncate text-xs font-semibold tracking-wide text-muted">{sub}</p>}</div>
+        {me !== null && v.chips[me] !== undefined && <span className="xu-badge text-sm" title="Số xu của bạn"><i className="coin" />{v.chips[me].toLocaleString('vi-VN')}</span>}
         {extra}<MuteButton />
       </header>
       <main className="flex flex-1 flex-col px-2 pb-2 sm:px-4">{children}</main>
       {v.over && !hide && (
         <div className="fixed inset-x-0 bottom-0 z-30 p-3" role="dialog" aria-label="Kết quả ván">
-          <div className="enter mx-auto max-w-md rounded-2xl bg-panel p-4 shadow-2xl ring-2 ring-gold">
+          <div className="enter panel mx-auto max-w-md !rounded-3xl p-4 shadow-2xl ring-2 ring-[var(--gold-leaf)]">
             <h2 className="flex items-center gap-2 font-slab text-xl"><Trophy size={20} className="text-[var(--link)]" /> Kết quả ván {v.hand}</h2>
             <ul className="mt-2 divide-y divide-line">{rank.map(({ s, i, d, c }) => (
               <li key={s.id} className={`flex min-h-10 items-center gap-2 ${i === me ? 'font-extrabold' : ''}`}>

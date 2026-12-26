@@ -60,16 +60,28 @@ describe('Xì Dzách', () => {
   })
 })
 
-describe('Xì Dzách: người chơi tự dằn', () => {
-  it('quắc hay đủ 21 vẫn chờ người chơi tự bấm Dằn', () => {
+describe('Xì Dzách: tự qua lượt và xét bài', () => {
+  it('quắc, đủ 21 hay đủ 5 lá thì tự qua lượt, người khác không biết quắc', () => {
     const E = ENGINES.xidach, rng = seeded(4)
     let s = E.start([{ id: 'a', name: 'A', bot: false, chips: 1000 }, { id: 'b', name: 'B', bot: false, chips: 1000 }], E.defaults, null, 0, rng)
-    s = { ...s, phase: 'play', hands: [C('K♠ 9♥'), C('10♠ 7♥')], stood: [false, false], dealer: C('10♦ 7♣'), turn: 0, over: false, deck: [C('5♦')[0], ...s.deck] }
+    s = { ...s, phase: 'play', hands: [C('K♠ 9♥'), C('2♠ 3♥')], stood: [false, false], checked: [null, null], dealer: C('10♦ 7♣'), turn: 0, over: false, deck: [C('5♦')[0], C('4♦')[0], C('A♣')[0], C('2♣')[0], ...s.deck] }
     s = E.act(s, 0, { hit: true }, 1, rng)
-    expect(s.turn).toBe(0); expect(s.stood[0]).toBe(false)
-    expect(() => E.act(s, 0, { hit: true }, 2, rng)).toThrow('QUAC')
-    s = E.act(s, 0, { stand: true }, 3, rng); expect(s.turn).toBe(1)
+    expect(s.turn).toBe(1); expect(s.stood[0]).toBe(true)
     expect(JSON.stringify(E.view(s, 1))).not.toContain('Quắc')
+    s = E.act(s, 1, { hit: true }, 2, rng); s = E.act(s, 1, { hit: true }, 3, rng); expect(s.turn).toBe(1)
+    s = E.act(s, 1, { hit: true }, 4, rng); expect(s.hands[1]).toHaveLength(5); expect(s.turn).toBe(-1)
+  })
+  it('bạn làm cái xét bài từng nhà con', () => {
+    const E = ENGINES.xidach, rng = seeded(8), ss: Seat[] = ['Tôi', 'B', 'C', 'D'].map((n, i) => ({ id: 's' + i, name: n, bot: false, chips: 1000 }))
+    let s = E.start(ss, E.clean({ ...E.defaults, cai: 'toi', bet: 10 }), null, 0, rng)
+    s = { ...s, phase: 'play', hands: [[], C('10♠ 9♥'), C('10♣ 6♥'), C('K♦ 8♥')], dealer: C('10♦ 4♣'), stood: [true, true, true, true], checked: [null, null, null, null], turn: -1, bets: [0, 10, 20, 30], over: false, deck: [C('3♦')[0], ...s.deck] }
+    expect(() => E.act(s, 0, { check: 1 }, 1, rng)).toThrow('NEED_15')
+    s = E.act(s, 0, { hit: true }, 1, rng)
+    s = E.act(s, 0, { check: 2 }, 2, rng); expect(s.over).toBe(false); expect(s.checked[2]).toBe(-1)
+    expect((E.view(s, 1) as { shown: unknown[] }).shown[2]).toEqual(C('10♣ 6♥')); expect((E.view(s, 1) as { shown: unknown[] }).shown[3]).toBeNull()
+    s = E.act(s, 0, { check: 3 }, 3, rng); expect(s.checked[3]).toBe(1)
+    s = E.act(s, 0, { check: 1 }, 4, rng); expect(s.over).toBe(true)
+    expect(s.delta).toEqual([-30 - 10 + 20, 10, -20, 30])
   })
 })
 
@@ -101,6 +113,15 @@ describe('Làm cái và tự chọn cược', () => {
     expect(() => E.act(s, 0, { bet: 1, amt: 10 }, 1, rng)).toThrow('BAD_STATUS')
     s = E.act(s, 1, { bet: 2, amt: 137 }, 1, rng); s = E.act(s, 1, { ready: true }, 2, rng)
     s = E.tick({ ...s, dice: [2, 2, 0] }, s.due!, rng); expect(s.delta).toEqual([-274, 274])
+  })
+})
+
+describe('Tiến Lên: cóng bài', () => {
+  it('người còn nguyên 13 lá khi có người về nhất bị cóng, phạt gấp đôi', async () => {
+    const { payout } = await import('../src/games/tienlen')
+    expect(payout(4, [2], [0, 3], 10)).toEqual({ order: [2, 1, 0, 3], delta: [-60, -20, 140, -60] })
+    expect(payout(4, [0], [1, 2, 3], 10).delta).toEqual([180, -60, -60, -60])
+    expect(payout(4, [0, 1, 2], [], 10).delta).toEqual([30, 10, -10, -30])
   })
 })
 

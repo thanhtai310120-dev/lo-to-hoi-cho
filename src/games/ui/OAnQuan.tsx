@@ -6,11 +6,11 @@ import type { BoardProps } from './boards'
 
 /** Rải sỏi trong một ô: tối đa 14 viên, còn lại ghi số. */
 function Stones({ n, big }: { n: number; big?: boolean }) {
-  const shown = Math.min(n, 14)
+  const shown = Math.min(n, 10)
   return (
     <span className="relative flex flex-wrap content-center items-center justify-center gap-[3px] p-1">
-      {big && <span className="size-6 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff3c4,#ffc629_55%,#b37d00)] shadow" aria-hidden />}
-      {Array.from({ length: shown }, (_, i) => <span key={i} className="size-2.5 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#d8cfc0_60%,#8d8270)]" aria-hidden />)}
+      {big && <span className="size-[clamp(18px,4.5vw,30px)] rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff3c4,#ffc629_55%,#b37d00)] shadow-[0_2px_4px_#0008]" aria-hidden />}
+      {Array.from({ length: shown }, (_, i) => <span key={i} className="size-[clamp(6px,1.6vw,11px)] rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#d8cfc0_60%,#8d8270)] shadow-[0_1px_1px_#0006]" aria-hidden />)}
     </span>
   )
 }
@@ -41,16 +41,16 @@ export function OAnQuanBoard({ v: raw, me, act, now, busy, local }: BoardProps) 
       </button>)
   }
   const tag = (seat: number) => (
-    <div className={`flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 ${v.turn === seat && !v.over ? 'bg-gold/90 text-plum' : 'bg-black/25'}`}>
+    <div className={`seat !rounded-2xl justify-between gap-2 !py-2 !pl-3 ${v.turn === seat && !v.over ? 'active' : ''}`}>
       <span className="flex items-center gap-1 truncate font-extrabold">{v.seats[seat].bot && <Bot size={15} />}{v.seats[seat].name}{seat === me && ' (bạn)'}</span>
-      <span className="font-slab text-lg tabular-nums">{v.points[seat]} điểm</span>
+      <span className="font-slab text-lg tabular-nums text-[var(--gold-lite)]">{v.points[seat]} điểm</span>
     </div>)
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-2 rounded-3xl bg-[radial-gradient(120%_90%_at_50%_40%,#8a5a2b,#5c3a1a)] p-2 text-paper ring-4 ring-[#3d230d] sm:p-4">
+    <div className="felt mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 rounded-3xl p-3 text-paper sm:p-5">
       {tag(1 - pov)}
-      <div className="my-auto grid grid-cols-[0.8fr_repeat(5,1fr)_0.8fr] grid-rows-2 overflow-hidden rounded-[999px] bg-[#b57a45] p-1 shadow-inner">
+      <div className="mat grid flex-1 place-items-center px-2 py-8 sm:px-6"><div className="grid w-full grid-cols-[0.8fr_repeat(5,1fr)_0.8fr] grid-rows-2 overflow-hidden rounded-[999px] bg-[linear-gradient(#c58a52,#9a6235)] p-1.5 shadow-[inset_0_2px_6px_#0006,0_0_0_3px_#e2b04a,0_14px_28px_#000a]">
         {cell(leftQ)}{top.map(cell)}{cell(rightQ)}{bottom.map(cell)}
-      </div>
+      </div></div>
       <p className="text-center text-xs opacity-85" aria-live="polite">{v.log.at(-1)}</p>
       {tag(pov)}
       {myTurn && <TurnBar start={v.turnStart} due={v.due} now={now} />}

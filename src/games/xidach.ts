@@ -21,8 +21,10 @@ export interface XDState extends BaseState {
   stood: boolean[]
   turnStart: number
   result: string[]
+  /** Nhà cái đã xét bài nhà con nào: kết quả (số lần tiền cược, dương là nhà con thắng), chưa xét là null. */
+  checked: (number | null)[]
 }
-export type XDMove = { hit: true } | { stand: true } | { bet: number } | { ready: true }
+export type XDMove = { hit: true } | { stand: true } | { bet: number } | { ready: true } | { check: number }
 
 /** Tổng nút đẹp nhất: 2 lá thì A là 10 hoặc 11, từ 3 lá thì A là 1 hoặc 10. */
 export function total(h: number[]): number {
@@ -65,7 +67,7 @@ const caiHuman = (s: XDState) => s.cai >= 0 && !s.seats[s.cai].bot
 function deal(s: XDState, now: number): XDState {
   const deck = s.deck, n = s.seats.length
   const hands = s.seats.map((_, i) => (i === s.cai ? [] : [deck[i * 2], deck[i * 2 + 1]])), dealer = [deck[n * 2], deck[n * 2 + 1]]
-  const x: XDState = say({ ...s, phase: 'play', deck: deck.slice(n * 2 + 2), hands, dealer, stood: hands.map((h, i) => i === s.cai || special(h)), turnStart: now }, 'Chia bài, mỗi người 2 lá.')
+  const x: XDState = say({ ...s, phase: 'play', deck: deck.slice(n * 2 + 2), hands, dealer, stood: hands.map((h, i) => i === s.cai || special(h)), checked: s.seats.map(() => null), turnStart: now }, 'Chia bài, mỗi người 2 lá.')
   if (special(dealer)) return settle(say(x, `${caiName(x)} có ${handName(dealer)}!`), now)
   return nextTurn(x, 0, now)
 }
@@ -74,7 +76,7 @@ function nextTurn(s: XDState, from: number, now: number): XDState {
   return say({ ...s, turn: -1, turnStart: now, due: now + (caiHuman(s) ? Number(s.settings.turnSec) * 1000 : 900) }, `Tới lượt ${caiName(s).toLowerCase()}.`)
 }
 function settle(s: XDState, now: number): XDState {
-  const r = s.hands.map((h, i) => (i === s.cai ? 0 : versus(h, s.dealer)))
+  const r = s.hands.map((h, i) => (i === s.cai ? 0 : s.checked?.[i] ?? versus(h, s.dealer)))
   const delta = r.map((x, i) => x * s.bets[i])
   if (s.cai >= 0) delta[s.cai] = -delta.reduce((a, b) => a + b, 0)
   return {
@@ -85,8 +87,8 @@ function settle(s: XDState, now: number): XDState {
 function hit(s: XDState, seat: number, now: number): XDState {
   const card = s.deck[0], hands = s.hands.map((h, i) => (i === seat ? [...h, card] : h)), h = hands[seat]
   const x: XDState = { ...s, deck: s.deck.slice(1), hands }
-  // Máy rút đủ 5 lá thì tự dằn. Người thật luôn tự bấm Dằn, kể cả khi đã quắc (không ai dằn hộ, người khác cũng không biết).
-  if (s.seats[seat].bot && (h.length >= 5 || total(h) >= 21)) return stand(x, seat, now)
+  // Đủ 5 lá, đủ 21 hay quá 21 thì tự qua lượt, không rút tiếp và không phải chờ hết giờ. Người khác chỉ thấy là đã dằn.
+  if (h.length >= 5 || total(h) >= 21) return stand(x, seat, now)
   return { ...x, turnStart: now, due: now + turnMs(s, seat) }
 }
 function stand(s: XDState, seat: number, now: number): XDState {
@@ -112,7 +114,7 @@ export const xidach: Engine<XDState, XDMove> = {
       log: [cai < 0 ? 'Máy làm cái. Đặt cược đi nào!' : `${seats[cai].name} làm cái. Nhà con đặt cược đi!`], settings,
       phase: 'bet', deck: shuffled(rng), hands: seats.map(() => []), dealer: [], cai,
       bets: seats.map((x, i) => (i === cai ? 0 : x.bot ? botBet(base, chips[i], rng) : clampBet(base, chips[i]))),
-      ready: seats.map((x, i) => i === cai || x.bot), turn: 0, stood: seats.map(() => false), turnStart: now, result: [],
+      ready: seats.map((x, i) => i === cai || x.bot), turn: 0, stood: seats.map(() => false), turnStart: now, result: [], checked: seats.map(() => null),
     }
     seats.forEach((x) => { if (x.chips <= 0) s = say(s, `${x.name} hết xu, được lì xì 1.000 xu.`) })
     return startPlay(s, now)
@@ -127,12 +129,21 @@ export const xidach: Engine<XDState, XDMove> = {
     if (s.phase !== 'play') throw new Illegal('BAD_STATUS')
     if (s.turn < 0) {
       if (seat !== s.cai) throw new Illegal('NOT_YOUR_TURN')
+      if ('check' in move) {
+        // Nhà cái xét bài từng nhà con: đủ 15 nút mới được xét, xét nhà nào thì lật và tính tiền nhà đó ngay.
+        const i = Math.trunc(Number(move.check))
+        if (i === s.cai || !(i >= 0 && i < s.seats.length) || s.checked[i] !== null) throw new Illegal('BAD_ACTION')
+        if (total(s.dealer) < STAND_MIN.cai && kindOf(s.dealer) !== 'ngulinh') throw new Illegal('NEED_15')
+        const r = versus(s.hands[i], s.dealer), checked = s.checked.map((v, k) => (k === i ? r : v))
+        const x = say({ ...s, checked, turnStart: now, due: now + Number(s.settings.turnSec) * 1000 }, `${caiName(s)} xét bài ${s.seats[i].name}: ${handName(s.hands[i])}, ${r > 0 ? 'nhà con thắng' : r < 0 ? 'nhà cái ăn' : 'hòa'}.`)
+        return checked.every((v, k) => k === s.cai || v !== null) ? settle(x, now) : x
+      }
       if ('hit' in move) {
         if (s.dealer.length >= 5) throw new Illegal('MAX_5')
-        if (total(s.dealer) > 21) throw new Illegal('QUAC')
+        if (total(s.dealer) >= 21) throw new Illegal('QUAC')
         return caiHit(s, now)
       }
-      if (total(s.dealer) < STAND_MIN.cai) throw new Illegal('NEED_15')
+      if (total(s.dealer) < STAND_MIN.cai && s.dealer.length < 5 && total(s.dealer) <= 21) throw new Illegal('NEED_15')
       return settle(s, now)
     }
     if (seat !== s.turn) throw new Illegal('NOT_YOUR_TURN')
@@ -157,9 +168,9 @@ export const xidach: Engine<XDState, XDMove> = {
     return {
       ...s, deck: undefined, hands: undefined,
       mine: seat === null ? [] : iAmCai ? s.dealer : s.hands[seat] ?? [], counts: s.hands.map((h) => h.length),
-      reveal: s.over ? s.hands : null,
+      reveal: s.over ? s.hands : null, shown: s.hands.map((h, i) => (s.over || s.checked?.[i] !== null && s.checked?.[i] !== undefined ? h : null)),
       dealer: s.over || iAmCai || (s.turn < 0 && s.cai < 0) ? s.dealer : null, dealerCount: s.dealer.length,
     }
   },
 }
-export type XDView = Omit<XDState, 'hands' | 'deck' | 'dealer'> & { mine: number[]; counts: number[]; reveal: number[][] | null; dealer: number[] | null; dealerCount: number }
+export type XDView = Omit<XDState, 'hands' | 'deck' | 'dealer'> & { mine: number[]; counts: number[]; reveal: number[][] | null; shown: (number[] | null)[]; dealer: number[] | null; dealerCount: number }

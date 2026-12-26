@@ -2,21 +2,29 @@ import { Stepper } from '../../components/ui'
 import type { CSSProperties, ReactNode } from 'react'
 import { Bot } from 'lucide-react'
 import { PlayingCard } from './Card'
-import { TurnBar, fmtXu } from './Shell'
+import { fmtXu } from './Shell'
 
-/** Ô tên một người chơi trên bàn. */
+const AVA = ['#b8322f', '#1f6f8b', '#2e7d4f', '#b0761c', '#7b3fa0', '#c2185b', '#00897b', '#6d4c41', '#455a64', '#e65100']
+/** Màu ảnh đại diện theo tên, để mỗi người một màu cố định. */
+export const avaColor = (name: string) => AVA[[...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AVA.length]
+export const initial = (name: string) => (name.replace(/^Máy\s+/, '').trim()[0] ?? '?').toUpperCase()
+
+/** Ghế ngồi trên bàn: ảnh đại diện tròn (có vòng vàng đếm giờ khi tới lượt), tên, xu và các nhãn trạng thái. */
 export function SeatTag({ name, bot, chips, active, me, delta, children, turn }: {
   name: string; bot: boolean; chips?: number; active?: boolean; me?: boolean; delta?: number | null; children?: ReactNode; turn?: { start: number; due: number | null; now: number }
 }) {
+  const p = active && turn?.due ? Math.max(0, Math.min(1, (turn.due - turn.now) / Math.max(1, turn.due - turn.start))) : 1
   return (
-    <div className={`min-w-0 rounded-xl px-2 py-1.5 ${active ? 'bg-gold/90 text-plum' : 'bg-black/25'} ${me ? 'ring-2 ring-gold/70' : ''}`}>
-      <p className="flex items-center gap-1 truncate text-sm font-extrabold">{bot && <Bot size={14} className="shrink-0" />}<span className="truncate">{name}{me && ' (bạn)'}</span></p>
-      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold">
-        {chips !== undefined && <span className="tabular-nums opacity-85">{chips.toLocaleString('vi-VN')} xu</span>}
-        {delta ? <span className={`rounded px-1 tabular-nums ${delta > 0 ? 'bg-gold text-plum' : 'bg-fest text-white'}`}>{fmtXu(delta)}</span> : null}
-        {children}
+    <div className={`seat ${active ? 'active' : ''} ${me ? 'me' : ''}`}>
+      <span className="ava" style={{ '--c': avaColor(name), '--p': p } as CSSProperties} aria-hidden>{initial(name)}{bot && <span className="badge"><Bot size={11} /></span>}</span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm leading-tight font-extrabold">{name}{me && ' (bạn)'}</p>
+        <div className="mt-0.5 flex flex-wrap items-center gap-1 text-xs font-semibold">
+          {chips !== undefined && <span className="flex items-center gap-1 tabular-nums text-[var(--gold-lite)]"><i className="coin" />{chips.toLocaleString('vi-VN')}</span>}
+          {delta ? <span className={`tet-chip ${delta > 0 ? 'gold' : 'red'} tabular-nums`}>{fmtXu(delta)}</span> : null}
+          {children}
+        </div>
       </div>
-      {active && turn && <TurnBar {...turn} />}
     </div>
   )
 }
@@ -32,7 +40,7 @@ export function CardRow({ cards, count = 0, size = 'clamp(40px, 10vw, 64px)', ov
 }
 
 export const Pill = ({ children, tone = 'dark' }: { children: ReactNode; tone?: 'dark' | 'gold' | 'red' }) =>
-  <span className={`rounded px-1.5 py-0.5 ${tone === 'gold' ? 'bg-gold text-plum' : tone === 'red' ? 'bg-fest text-white' : 'bg-black/40 text-paper'}`}>{children}</span>
+  <span className={`tet-chip ${tone === 'gold' ? 'gold' : tone === 'red' ? 'red' : ''}`}>{children}</span>
 
 /** Chơi chung một máy với trò đi cùng lúc: chọn đang thao tác cho ai. */
 export function SeatSwitch({ humans, me, names, setMe, done }: { humans?: number[]; me: number; names: string[]; setMe?: (i: number) => void; done?: (i: number) => boolean }) {

@@ -53,16 +53,16 @@ export function BauCuaBoard({ v: raw, me, act, now, busy, humans, setMe, local }
         {v.seats.map((s, i) => <div key={s.id} className="min-w-28 flex-1"><SeatTag name={s.name} bot={s.bot} chips={v.chips[i]} me={i === me} delta={v.over ? v.delta[i] : null}>
           {i === v.cai ? <Pill tone="gold">Làm cái</Pill> : <><Pill>{staked(v.bets[i]).toLocaleString('vi-VN')} xu</Pill>{betting && v.ready[i] && <Pill tone="gold">Xong</Pill>}</>}</SeatTag></div>)}
       </div>
-      <p className="text-center text-sm font-bold">{v.cai < 0 ? 'Máy làm cái' : iAmCai ? 'Bạn làm cái: ăn hoặc đền cho mọi nhà con' : `${v.seats[v.cai].name} làm cái`}</p>
+      <p className="text-center font-slab text-base text-[var(--gold-lite)]">{v.cai < 0 ? 'Máy làm cái' : iAmCai ? 'Bạn làm cái: ăn hoặc đền cho mọi nhà con' : `${v.seats[v.cai].name} làm cái`}</p>
       <section className="flex flex-col items-center gap-1" aria-live="polite" aria-label="Đĩa hột">
-        <div className={`flex min-h-20 items-center justify-center gap-2 rounded-full bg-[#fff4dc] px-6 py-2 shadow-inner ${rolling ? 'shake' : ''}`}>
+        <div className={`plate flex min-h-28 min-w-64 items-center justify-center gap-2 px-10 py-5 ${rolling ? 'shake' : ''}`}>
           {v.dice ? v.dice.map((d, i) => <span key={i} className={`grid size-16 place-items-center rounded-xl bg-white shadow ${shown ? 'pop' : ''}`} style={{ animationDelay: `${i * 120}ms` }}><Mascot k={d} className="size-14" /><span className="sr-only">{SYMBOLS[d]}</span></span>)
-            : <span className="px-4 font-slab text-xl text-plum">{rolling ? 'Đang lắc…' : 'Đĩa đang úp'}</span>}
+            : <span className="grid size-20 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#e8eefc_55%,#9fb3d9)] text-center font-slab text-sm leading-tight text-[#1f3f7a] shadow-[0_6px_12px_#0005]">{rolling ? 'Đang lắc…' : 'Bát úp'}</span>}
         </div>
         {betting && v.due && <div className="w-full max-w-xs"><TurnBar start={v.phaseStart} due={v.due} now={now} /></div>}
         <p className="text-center text-xs opacity-85">{betting ? `Còn ${Math.max(0, Math.ceil(((v.due ?? now) - now) / 1000))} giây đặt cược` : v.log.at(-1)}</p>
       </section>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[linear-gradient(#b3141f,#8a0d17)] p-2 shadow-[0_10px_24px_#0009] ring-2 ring-[var(--gold-leaf)]">
         {SYMBOLS.map((name, k) => {
           const win = hits && hits[k] > 0
           return (

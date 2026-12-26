@@ -8,7 +8,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1 rounded-xl bg-panel2 p-1">
       {options.map((o) => (
         <button key={o.v} type="button" role="radio" aria-checked={value === o.v} onClick={() => onChange(o.v)}
-          className={`${options.length > 3 ? 'basis-[40%] min-[440px]:basis-0' : 'basis-0'} grow whitespace-nowrap rounded-lg px-2 min-h-11 text-sm font-semibold ${value === o.v ? 'bg-gold text-plum' : 'text-ink hover:bg-panel'}`}>{o.t}</button>))}
+          className={`${options.length > 3 ? 'basis-[40%] min-[440px]:basis-0' : 'basis-0'} grow whitespace-nowrap rounded-lg px-2 min-h-11 text-sm font-semibold ${value === o.v ? 'bg-[#c8102e] text-white shadow-[0_2px_6px_#c8102e44]' : 'text-ink hover:bg-white'}`}>{o.t}</button>))}
     </div>
   )
 }
@@ -40,7 +40,7 @@ export function Stepper({ value, min, max, onChange, unit, label, step = 1 }: { 
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="grid h-11 w-14 shrink-0 place-items-center">
-      <span className={`relative block h-7 w-12 rounded-full transition-colors ${on ? 'bg-gold' : 'bg-panel2 ring-2 ring-line ring-inset'}`}>
+      <span className={`relative block h-7 w-12 rounded-full transition-colors ${on ? 'bg-[#1f7a5a]' : 'bg-panel2 ring-2 ring-line ring-inset'}`}>
         <span className={`absolute top-1 size-5 rounded-full transition-[left] ${on ? 'left-6 bg-plum' : 'left-1 bg-muted'}`} />
       </span>
     </button>
@@ -60,7 +60,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close() }, [])
   return (
     <dialog ref={ref} onCancel={(e) => { e.preventDefault(); onClose() }} onClick={(e) => { if (e.target === ref.current) onClose() }} aria-label={title}
-      className={`enter m-auto w-[calc(100%-1.5rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[92dvh] overflow-hidden rounded-2xl bg-panel text-ink backdrop:bg-[#0b0524cc] p-0`}>
+      className={`enter m-auto w-[calc(100%-1.5rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[92dvh] overflow-hidden rounded-2xl bg-panel text-ink backdrop:bg-[#2b1a1288] p-0`}>
       <div className="flex max-h-[92dvh] flex-col">
         <header className="flex items-center justify-between gap-3 border-b border-line py-2 pl-5 pr-2"><h2 className="font-slab text-xl">{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Đóng"><X size={20} /></button></header>
         <div className="overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>
@@ -88,9 +88,9 @@ export const Page = ({ title, back = 'home', children, wide, onBack }: { title: 
 export const Toasts = () => {
   const ts = useUI((s) => s.toasts)
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-3 z-[100] flex flex-col items-center gap-2 px-4" role="status" aria-live="polite" popover="manual" ref={(el) => { if (el && ts.length) { try { el.hidePopover(); } catch { /* chưa mở */ } try { el.showPopover() } catch { /* trình duyệt cũ */ } } }}
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+92px)] z-[100] flex flex-col items-center gap-2 px-4" role="status" aria-live="polite" popover="manual" ref={(el) => { if (el && ts.length) { try { el.hidePopover(); } catch { /* chưa mở */ } try { el.showPopover() } catch { /* trình duyệt cũ */ } } }}
       style={{ background: 'none', border: 0, margin: 0, width: '100%', maxWidth: 'none', display: ts.length ? undefined : 'none' }}>
-      {ts.map((t) => <p key={t.id} className={`enter max-w-md rounded-xl px-4 py-3 text-sm font-semibold shadow-lg ${t.kind === 'error' ? 'bg-fest text-white' : t.kind === 'good' ? 'bg-gold text-plum' : 'bg-paper text-plum'}`}>{t.text}</p>)}
+      {ts.map((t) => <p key={t.id} className={`enter flex max-w-md items-center gap-2 rounded-2xl bg-[#2b1a12] px-4 py-3 text-sm font-semibold text-white shadow-[0_8px_18px_#2b1a1255]`}>{t.kind === 'error' && <b className="text-[#f4b63f]">Chưa được.</b>}{t.kind === 'good' && <b className="text-[#7ee2a8]">Xong.</b>}<span>{t.text}</span></p>)}
     </div>
   )
 }

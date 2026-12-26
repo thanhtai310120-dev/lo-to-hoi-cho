@@ -121,7 +121,7 @@ await section('layout', async () => {
     if (w < 900) { const cell = await p.evaluate(() => document.querySelector('.cell').getBoundingClientRect().width); ok(cell >= 40, `${t}: ô số rộng ${cell.toFixed(1)}px`) }
     await p.context().close()
   }
-  const p = await open(390, 844, { ...FAST, theme: 'day' }); await p.waitForTimeout(400); await p.screenshot({ path: OUT + 'day-home.png' }); await p.click('text=Cài đặt'); await p.waitForTimeout(300); await p.screenshot({ path: OUT + 'settings.png' }); await p.context().close()
+  const p = await open(390, 844, { ...FAST, theme: 'day' }); await p.waitForTimeout(400); await p.screenshot({ path: OUT + 'day-home.png' }); await p.click('[aria-label="Cài đặt"]'); await p.waitForTimeout(300); await p.screenshot({ path: OUT + 'settings.png' }); await p.context().close()
 })
 await section('audio', async () => {
   const p = await open(1366, 768, { ...g({ mcMode: 'host', persona: 'coba', drawSpeed: 'normal' }) }, '#solo')

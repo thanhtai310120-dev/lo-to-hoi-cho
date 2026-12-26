@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Bot, Copy, Crown, LogOut, Trophy, UserX } from 'lucide-react'
+import { Bot, Copy, Crown, LogOut, UserX, X } from 'lucide-react'
 import { sfx } from '../../audio/sfx'
 import { celebrate } from '../../lib/celebrate'
 import { MuteButton } from '../../components/ui'
@@ -17,7 +17,7 @@ export const fmtXu = (n: number) => `${n > 0 ? '+' : ''}${n.toLocaleString('vi-V
 export const TurnBar = ({ start, due, now }: { start: number; due: number | null; now: number }) => {
   if (!due) return null
   const p = Math.max(0, Math.min(1, (due - now) / Math.max(1, due - start)))
-  return <span className="block h-1.5 overflow-hidden rounded-full bg-black/30"><span className="block h-full rounded-full bg-gold transition-[width] duration-200" style={{ width: `${p * 100}%` }} /></span>
+  return <span className="block h-1.5 overflow-hidden rounded-full bg-[#00000014]"><span className="block h-full rounded-full bg-[#1f7a5a] transition-[width] duration-200" style={{ width: `${p * 100}%` }} /></span>
 }
 
 interface ShellProps {
@@ -25,10 +25,10 @@ interface ShellProps {
   onLeave: () => void; onNext?: () => void; autoNext: boolean; nextLabel?: string; extra?: ReactNode; between?: ReactNode
 }
 export function GameShell({ title, sub, v, me, now, children, onLeave, onNext, autoNext, nextLabel = 'Ván mới', extra, between }: ShellProps) {
-  const [hide, setHide] = useState(false), seen = useRef({ log: v.log.length, over: v.over, hand: v.hand })
+  const [hide, setHide] = useState(false), [open, setOpen] = useState(false), seen = useRef({ log: v.log.length, over: v.over, hand: v.hand })
   useEffect(() => {
     const p = seen.current
-    if (v.hand !== p.hand) setHide(false)
+    if (v.hand !== p.hand) { setHide(false); setOpen(false) }
     if (v.log.length !== p.log || v.hand !== p.hand) sfx.tap()
     if (v.over && !p.over) { const d = me !== null ? v.delta[me] ?? 0 : 0; if (d > 0) { sfx.win(); sfx.applause(2); celebrate(false) } else sfx.reveal() }
     seen.current = { log: v.log.length, over: v.over, hand: v.hand }
@@ -44,23 +44,36 @@ export function GameShell({ title, sub, v, me, now, children, onLeave, onNext, a
         {extra}<MuteButton />
       </header>
       <main className="flex flex-1 flex-col px-2 pb-2 sm:px-4">{children}</main>
-      {v.over && !hide && (
-        <div className="fixed inset-x-0 bottom-0 z-30 p-3" role="dialog" aria-label="Kết quả ván">
-          <div className="enter panel mx-auto max-w-md !rounded-3xl p-4 shadow-2xl ring-2 ring-[var(--gold-leaf)]">
-            <h2 className="flex items-center gap-2 font-slab text-xl"><Trophy size={20} className="text-[var(--link)]" /> Kết quả ván {v.hand}</h2>
-            <ul className="mt-2 divide-y divide-line">{rank.map(({ s, i, d, c }) => (
-              <li key={s.id} className={`flex min-h-10 items-center gap-2 ${i === me ? 'font-extrabold' : ''}`}>
-                {s.bot && <Bot size={15} className="text-muted" />}<span className="flex-1 truncate">{s.name}{i === me && ' (bạn)'}</span>
-                <span className={`tabular-nums ${d > 0 ? 'text-[var(--link)]' : d < 0 ? 'text-fest' : 'text-muted'}`}>{fmtXu(d)}</span><span className="w-20 text-right text-sm tabular-nums text-muted">{c.toLocaleString('vi-VN')} xu</span>
-              </li>))}</ul>
-            {between && <div className="mt-3 border-t border-line pt-2">{between}</div>}
-            <div className="mt-3 flex gap-2">
-              <button className="btn btn-soft btn-sm" onClick={() => setHide(true)}>Xem bàn</button>
-              {onNext ? <button className="btn btn-gold btn-sm flex-1" onClick={onNext}>{nextLabel}</button>
-                : <p className="grid flex-1 place-items-center text-center text-sm font-semibold text-muted">{autoNext ? `Ván sau bắt đầu sau ${left} giây` : 'Chờ chủ bàn mở ván mới'}</p>}
-            </div>
-          </div>
-        </div>)}
+      {v.over && !hide && (() => {
+        const d = me !== null ? v.delta[me] ?? 0 : 0, tone = me === null || d === 0 ? 'tie' : d > 0 ? 'win' : 'lose'
+        const head = me === null ? `Ván ${v.hand} đã xong` : d > 0 ? `Bạn ăn ${d.toLocaleString('vi-VN')} xu` : d < 0 ? `Bạn mất ${(-d).toLocaleString('vi-VN')} xu` : 'Hòa, không mất xu'
+        return (
+          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 p-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
+            <section className="enter pointer-events-auto mx-auto max-w-md rounded-[22px] bg-white p-3.5 shadow-[0_-2px_0_#e9d6b4,0_10px_28px_#7a3b1a40]" aria-label={`Kết quả ván ${v.hand}`} aria-live="polite">
+              <div className="flex items-center gap-3">
+                <span className={`grid size-12 shrink-0 place-items-center rounded-2xl font-slab text-2xl ${tone === 'win' ? 'bg-[#e3f4ec] text-[#1f7a5a]' : tone === 'lose' ? 'bg-[#fde8e8] text-[#c8102e]' : 'bg-panel2 text-muted'}`} aria-hidden>{tone === 'win' ? '+' : tone === 'lose' ? '−' : '='}</span>
+                <div className="min-w-0 flex-1">
+                  <p className={`font-slab text-2xl leading-tight ${tone === 'win' ? 'text-[#1f7a5a]' : tone === 'lose' ? 'text-[#c8102e]' : ''}`}>{head}</p>
+                  <p className="truncate text-xs font-semibold text-muted">Ván {v.hand} · {v.log.at(-1)}</p>
+                </div>
+                <button className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-panel2" onClick={() => setHide(true)} aria-label="Ẩn kết quả, xem bàn"><X size={18} /></button>
+              </div>
+              {open && <>
+                <ul className="mt-2 max-h-[34dvh] divide-y divide-line overflow-y-auto">{rank.map(({ s, i, d: x, c }) => (
+                  <li key={s.id} className={`flex min-h-10 items-center gap-2 ${i === me ? 'font-extrabold' : ''}`}>
+                    {s.bot && <Bot size={15} className="text-muted" />}<span className="flex-1 truncate">{s.name}{i === me && ' (bạn)'}</span>
+                    <span className={`tabular-nums font-bold ${x > 0 ? 'text-[#1f7a5a]' : x < 0 ? 'text-fest' : 'text-muted'}`}>{fmtXu(x)}</span><span className="w-20 text-right text-sm tabular-nums text-muted">{c.toLocaleString('vi-VN')} xu</span>
+                  </li>))}</ul>
+                {between && <div className="mt-2 border-t border-line pt-2">{between}</div>}
+              </>}
+              <div className="mt-3 flex gap-2">
+                <button className="btn btn-soft btn-sm flex-1" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Thu gọn' : between ? 'Cả bàn · ván sau' : 'Xem cả bàn'}</button>
+                {onNext ? <button className="btn btn-gold btn-sm flex-[1.3]" onClick={onNext}>{nextLabel}</button>
+                  : <span className="grid min-h-11 flex-[1.3] place-items-center rounded-2xl bg-[#1f7a5a] px-2 text-center text-sm font-extrabold text-white">{autoNext ? `Ván sau · ${left} giây` : 'Chờ chủ bàn mở ván'}</span>}
+              </div>
+            </section>
+          </div>)
+      })()}
     </div>
   )
 }

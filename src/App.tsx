@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { audible, onAudioReady, unlockAudio } from './audio/engine'
 import { startMusic, stopMusic } from './audio/music'
 import { preloadVoice } from './audio/tts'
-import { Fair } from './components/art'
 import { Page, Toasts } from './components/ui'
 import { onlineConfigured } from './online/backend'
 import { savedRoom, useOnline } from './online/store'
@@ -26,7 +25,7 @@ function OnlineRoom() {
 }
 
 export function App() {
-  const { route, settingsOpen } = useUI(), { theme, motion } = usePrefs(), inGame = ['play', 'room', 'gplay', 'table'].includes(route.page)
+  const { route, settingsOpen } = useUI(), { theme, motion } = usePrefs()
   const tet = ['g', 'gplay', 'table'].includes(route.page)
   useEffect(() => { document.documentElement.dataset.scene = theme; document.documentElement.classList.toggle('less-motion', motion === 'less') }, [theme, motion])
   // Trò chơi Tết dùng giao diện mâm sơn mài riêng.
@@ -42,7 +41,7 @@ export function App() {
   useEffect(() => { if (route.page !== 'home') preloadVoice() }, [route.page])
   return (
     <>
-      {inGame || tet ? <div className="fixed inset-0 -z-10" style={{ background: 'var(--sky)' }} /> : <Fair />}
+      <div className="fixed inset-0 -z-10" style={{ background: 'var(--sky)' }} />
       <div key={route.page} className="enter">
         {route.page === 'home' && <Home />}{route.page === 'modes' && <Modes />}{route.page === 'solo' && <SoloSetup />}{route.page === 'local' && <LocalSetup />}
         {route.page === 'create' && <CreateRoom />}{route.page === 'join' && <JoinRoom key={route.code} code={route.code} />}{route.page === 'guide' && <Guide />}{route.page === 'about' && <About />}{route.page === 'history' && <HistoryPage />}{route.page === 'g' && <GameSetup key={route.game} game={route.game} />}

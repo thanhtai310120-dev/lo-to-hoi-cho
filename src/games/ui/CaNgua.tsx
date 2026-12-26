@@ -47,7 +47,7 @@ export function CaNguaBoard({ v: raw, me, act, now, busy }: BoardProps) {
   }))
   const pos = (r: number, c: number) => ({ gridRow: r + 1, gridColumn: c + 1 })
   return (
-    <div className="felt mx-auto flex w-full max-w-xl flex-1 flex-col gap-3 rounded-3xl p-3 text-paper sm:p-4">
+    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3 text-ink">
       <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         {v.seats.map((s, i) => (
           <div key={s.id} className={`seat !rounded-2xl ${v.turn === i && !v.over ? 'active' : ''}`}>
@@ -69,8 +69,8 @@ export function CaNguaBoard({ v: raw, me, act, now, busy }: BoardProps) {
       {myTurn && <TurnBar start={v.turnStart} due={v.due} now={now} />}
       {me !== null && (myTurn ? (v.die === null
         ? <button className="btn btn-gold min-h-14 w-full text-lg" disabled={busy} onClick={() => act({ roll: true })}>Gieo xúc xắc</button>
-        : <p className="grid min-h-14 place-items-center rounded-xl bg-black/25 text-center text-sm font-semibold">{movable.length ? `Được ${v.die}. Chạm con ngựa đang nhấp nháy để đi.` : `Được ${v.die}, không có ngựa nào đi được.`}</p>)
-        : <p className="grid min-h-14 place-items-center rounded-xl bg-black/25 text-sm font-semibold">{v.over ? 'Ván đã xong' : `Chờ ${v.seats[v.turn].name}`}</p>)}
+        : <p className="grid min-h-14 place-items-center rounded-xl bg-white/85 shadow-[0_2px_8px_#7a3b1a1f] text-center text-sm font-semibold">{movable.length ? `Được ${v.die}. Chạm con ngựa đang nhấp nháy để đi.` : `Được ${v.die}, không có ngựa nào đi được.`}</p>)
+        : <p className="grid min-h-14 place-items-center rounded-xl bg-white/85 shadow-[0_2px_8px_#7a3b1a1f] text-sm font-semibold">{v.over ? 'Ván đã xong' : `Chờ ${v.seats[v.turn].name}`}</p>)}
     </div>
   )
 }

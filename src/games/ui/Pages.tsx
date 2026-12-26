@@ -27,13 +27,13 @@ export function WalletBadge() {
 export function GamesGrid() {
   return (
     <section className="w-full max-w-md lg:max-w-2xl" aria-label="Trò chơi ngày Tết">
-      <div className="felt rounded-3xl px-3 pt-3 pb-4">
-        <h2 className="mb-3 flex items-center justify-between gap-2 px-1 font-slab text-xl text-[#f6d98b]">Trò chơi ngày Tết <WalletBadge /></h2>
+      <div>
+        <h2 className="mb-3 flex items-center justify-between gap-2 px-1 font-slab text-2xl text-[#c8102e]">Trò chơi ngày Tết <span className="font-sans text-xs font-semibold text-muted">6 trò</span></h2>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {GAME_ORDER.map((id) => { const m = META[id], ready = !!engineOf(id); return (
-            <li key={id}><button disabled={!ready} onClick={() => go('g', id)} className="group flex min-h-[68px] w-full items-center gap-2.5 rounded-2xl bg-[linear-gradient(#2c0911,#1c060b)] p-2 text-left text-[#fbf1dc] shadow-[inset_0_0_0_1px_#e2b04a44,0_4px_10px_#0007] transition hover:shadow-[inset_0_0_0_1.5px_#f6d98b,0_6px_16px_#000a] active:scale-[.98] disabled:opacity-55">
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl shadow-[inset_0_0_0_2px_#ffffff40,0_3px_6px_#0006] transition group-hover:-rotate-3" style={{ background: m.color }}><GameIcon id={id} className="size-10" /></span>
-              <span className="min-w-0"><b className="block leading-tight">{m.title}</b><span className="text-[11px] text-[#dcb99a]">{ready ? `${m.seats[0] === m.seats[1] ? m.seats[0] : `${m.seats[0]}–${m.seats[1]}`} người` : 'Sắp có'}</span></span>
+            <li key={id}><button disabled={!ready} onClick={() => go('g', id)} className="group flex min-h-[74px] w-full items-center gap-2.5 rounded-[20px] bg-white p-2.5 text-left text-ink shadow-[0_3px_0_#e9d6b4,0_6px_14px_#7a3b1a1f] transition hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-55">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl transition group-hover:-rotate-3" style={{ background: m.color }}><GameIcon id={id} className="size-10" /></span>
+              <span className="min-w-0"><b className="block leading-tight">{m.title}</b><span className="text-[11px] text-muted">{ready ? `${m.seats[0] === m.seats[1] ? m.seats[0] : `${m.seats[0]}–${m.seats[1]}`} người` : 'Sắp có'}</span></span>
             </button></li>) })}
         </ul>
       </div>
@@ -70,9 +70,9 @@ export function GameSetup({ game }: { game: string }) {
   const localBots = Math.min(bots, max - people.length)
   return (
     <Page title={m.title} back="home">
-      <div className="felt mb-4 flex items-center gap-4 rounded-3xl p-4 pr-5">
-        <span className="grid size-20 shrink-0 place-items-center rounded-2xl shadow-[inset_0_0_0_2px_#ffffff45,0_0_0_3px_#e2b04a,0_8px_18px_#000a]" style={{ background: m.color }}><GameIcon id={m.id} className="size-16" /></span>
-        <div className="min-w-0"><p className="text-pretty text-[#fbf1dc]">{m.blurb}</p><p className="mt-2"><WalletBadge /></p></div>
+      <div className="panel mb-4 flex items-center gap-4 p-4 pr-5">
+        <span className="grid size-20 shrink-0 place-items-center rounded-3xl shadow-[0_6px_14px_#7a3b1a33]" style={{ background: m.color }}><GameIcon id={m.id} className="size-16" /></span>
+        <div className="min-w-0"><p className="text-pretty">{m.blurb}</p><p className="mt-2"><WalletBadge /></p></div>
       </div>
       <p className="mb-3 text-sm text-muted">{mode === 'local' ? 'Chơi chung một máy thì mỗi người tạm có 1.000 xu, không tính vào ví.' : 'Thắng thua ván nào cũng cộng trừ vào ví, dùng chung cho mọi trò.'}</p>
       <Segmented label="Cách chơi" value={mode} onChange={setMode} options={[{ v: 'solo', t: 'Chơi với máy' }, { v: 'local', t: 'Chung một máy' }, { v: 'online', t: 'Chơi online' }]} />
@@ -116,7 +116,7 @@ export function LocalGame() {
     <GameShell title={META[game].title} sub={`Ván ${state.hand}, ${mode === 'solo' ? 'chơi với máy' : 'chung một máy'}`} v={state} me={viewer} now={now} autoNext={E.autoNext}
       onLeave={() => { useLocalGame.getState().clear(); go('g', game) }} onNext={E.autoNext ? undefined : next}
       between={<NextHand m={META[game]} value={settings} onChange={setSettings} />}>
-      {cover ? <div className="felt grid flex-1 place-items-center rounded-3xl p-6 text-center text-paper">
+      {cover ? <div className="felt grid flex-1 place-items-center rounded-3xl p-6 text-center text-ink">
         <div><p className="font-slab text-3xl">Tới lượt {state.seats[viewer].name}</p><p className="mt-2">Đưa máy cho {state.seats[viewer].name}, người khác đừng nhìn nhé.</p>
           <button className="btn btn-gold mt-5" onClick={() => setShown(viewer)}>Tôi là {state.seats[viewer].name}, xem bài</button></div></div>
         : <Board v={E.view(state, viewer)} me={viewer} act={(m) => act(viewer, m)} now={now} humans={humans} setMe={setViewer} local />}

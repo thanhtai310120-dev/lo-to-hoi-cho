@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { install, useInstall } from '../lib/install'
-import { GamesGrid } from '../games/ui/Pages'
+import { GamesGrid, WalletBadge } from '../games/ui/Pages'
 import { isTableCode, savedTable, useTable } from '../games/online'
 import { BookOpen, Clock3, Download, Info, Plus, Settings, Trash2, Wifi } from 'lucide-react'
-import { Ball, Bulbs } from '../components/art'
+import { Ball } from '../components/art'
 import { GameForm } from '../components/GameForm'
 import { MAX_CARDS, MAX_CARDS_EACH } from '../engine/cards'
 import { botEntries } from '../engine/game'
@@ -17,27 +17,36 @@ import { go, toast, useUI } from '../store/ui'
 
 export function Home() {
   const canInstall = useInstall((s) => !!s.event), game = useLocal((s) => s.game), resumable = game && ['playing', 'paused', 'ready'].includes(game.status)
+  const ghost = 'flex min-h-12 items-center justify-center rounded-2xl border-[1.5px] border-white/60 px-3 font-extrabold text-white hover:bg-white/10'
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col items-center justify-center gap-8 px-5 py-8 lg:items-start lg:pl-12">
-      <div className="absolute right-4 top-4"><MuteButton /></div>
-      <h1 className="relative rounded-[22px] bg-linear-to-b from-[#e8263a] to-[#b00d20] px-9 pb-6 pt-7 text-center shadow-[0_10px_0_#5e0410] sm:px-14">
-        <Bulbs inset={11} radius={14} />
-        <span className="block font-slab text-[clamp(4rem,19vw,8.500rem)] leading-[.95] text-gold [text-shadow:0_.045em_0_#7c0713]">Lô Tô</span>
-        <span className="mt-2 block font-slab text-[clamp(1.2rem,5.200vw,2.200rem)] leading-tight text-paper">Hội Chợ Việt Nam</span>
-      </h1>
-      <nav className="w-full max-w-md space-y-3" aria-label="Trình đơn chính">
-        <button className="btn btn-gold min-h-16 w-full text-xl" onClick={() => go('modes')}>Bắt đầu chơi</button>
-        {resumable && <button className="btn btn-soft w-full" onClick={() => go('play')}>Chơi tiếp ván dở</button>}
-        {savedTable() && onlineConfigured && <button className="btn btn-soft w-full" onClick={() => { void useTable.getState().restore() }}>Trở lại bàn chơi Tết</button>}
-        {savedRoom() && onlineConfigured && <button className="btn btn-soft w-full" onClick={() => { void useOnline.getState().restore() }}>Trở lại phòng online</button>}
-        <div className="grid grid-cols-2 gap-3"><button className="btn btn-red px-3" onClick={() => go('create')}>Tạo phòng</button><button className="btn btn-red whitespace-nowrap px-3" onClick={() => go('join')}>Tham gia phòng</button></div>
-        {canInstall && <button className="btn btn-soft w-full" onClick={() => void install()}><Download size={18} /> Cài thành app</button>}
-        <div className="grid grid-cols-2 gap-2 pt-1 sm:flex">
-          {([[BookOpen, 'Hướng dẫn', () => go('guide')], [Settings, 'Cài đặt', () => useUI.getState().openSettings(true)], [Clock3, 'Lịch sử', () => go('history')], [Info, 'Giới thiệu', () => go('about')]] as const).map(([I, t, f]) =>
-            <button key={t} onClick={f} className="flex min-h-11 grow items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-panel px-3 text-sm font-semibold hover:bg-panel2"><I size={17} />{t}</button>)}
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-4 py-5 lg:grid lg:max-w-5xl lg:grid-cols-2 lg:content-center lg:items-start lg:gap-x-10 lg:py-10">
+      <div className="flex items-center gap-2 lg:col-span-2">
+        <WalletBadge />
+        <span className="flex-1" />
+        <MuteButton />
+        <button className="icon-btn" onClick={() => useUI.getState().openSettings(true)} aria-label="Cài đặt"><Settings size={19} /></button>
+      </div>
+      <section className="relative overflow-hidden rounded-[28px] bg-[#c8102e] px-5 pt-6 pb-5 text-white shadow-[0_12px_26px_#c8102e44]">
+        <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 size-40 opacity-35 [background:radial-gradient(circle,#f4b63f_0_18%,transparent_19%),radial-gradient(circle_at_50%_0%,#ffd5d5_0_22%,transparent_23%),radial-gradient(circle_at_100%_50%,#ffd5d5_0_22%,transparent_23%),radial-gradient(circle_at_50%_100%,#ffd5d5_0_22%,transparent_23%),radial-gradient(circle_at_0%_50%,#ffd5d5_0_22%,transparent_23%)]" />
+        <p className="text-sm font-bold text-[#ffd98a]">Hội chợ Tết</p>
+        <h1 className="font-slab text-[clamp(3.6rem,17vw,5.5rem)] leading-[.9]">Lô Tô</h1>
+        <p className="mt-1 mb-5 text-[15px] text-[#ffe3e3]">MC hô câu vần, cả nhà cùng dò vé</p>
+        <nav className="space-y-2.5" aria-label="Trình đơn chính">
+          <button className="btn min-h-14 w-full bg-white text-lg text-[#c8102e] [--edge:#8a0b20]" onClick={() => go('modes')}>Bắt đầu chơi</button>
+          {resumable && <button className={`${ghost} w-full`} onClick={() => go('play')}>Chơi tiếp ván dở</button>}
+          {savedTable() && onlineConfigured && <button className={`${ghost} w-full`} onClick={() => { void useTable.getState().restore() }}>Trở lại bàn chơi Tết</button>}
+          {savedRoom() && onlineConfigured && <button className={`${ghost} w-full`} onClick={() => { void useOnline.getState().restore() }}>Trở lại phòng online</button>}
+          <div className="grid grid-cols-2 gap-2.5"><button className={ghost} onClick={() => go('create')}>Tạo phòng</button><button className={`${ghost} whitespace-nowrap`} onClick={() => go('join')}>Tham gia phòng</button></div>
+        </nav>
+      </section>
+      <div className="flex flex-col gap-4">
+        <GamesGrid />
+        <div className="grid grid-cols-3 gap-2">
+          {([[BookOpen, 'Hướng dẫn', () => go('guide')], [Clock3, 'Lịch sử', () => go('history')], [Info, 'Giới thiệu', () => go('about')]] as const).map(([I, t, f]) =>
+            <button key={t} onClick={f} className="flex min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border-[1.5px] border-line bg-white px-2 text-sm font-semibold"><I size={16} className="text-[#c8102e]" />{t}</button>)}
         </div>
-      </nav>
-      <GamesGrid />
+        {canInstall && <button className="btn btn-soft w-full" onClick={() => void install()}><Download size={18} /> Cài thành app</button>}
+      </div>
     </main>
   )
 }

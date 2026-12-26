@@ -43,22 +43,22 @@ export function OAnQuanBoard({ v: raw, me, act, now, busy, local }: BoardProps) 
   const tag = (seat: number) => (
     <div className={`seat !rounded-2xl justify-between gap-2 !py-2 !pl-3 ${v.turn === seat && !v.over ? 'active' : ''}`}>
       <span className="flex items-center gap-1 truncate font-extrabold">{v.seats[seat].bot && <Bot size={15} />}{v.seats[seat].name}{seat === me && ' (bạn)'}</span>
-      <span className="font-slab text-lg tabular-nums text-[var(--gold-lite)]">{v.points[seat]} điểm</span>
+      <span className="font-slab text-lg tabular-nums text-[var(--red)]">{v.points[seat]} điểm</span>
     </div>)
   return (
-    <div className="felt mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 rounded-3xl p-3 text-paper sm:p-5">
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 text-ink">
       {tag(1 - pov)}
-      <div className="mat grid flex-1 place-items-center px-2 py-8 sm:px-6"><div className="grid w-full grid-cols-[0.8fr_repeat(5,1fr)_0.8fr] grid-rows-2 overflow-hidden rounded-[999px] bg-[linear-gradient(#c58a52,#9a6235)] p-1.5 shadow-[inset_0_2px_6px_#0006,0_0_0_3px_#e2b04a,0_14px_28px_#000a]">
+      <div className="felt grid flex-1 place-items-center rounded-[26px] px-3 py-8 sm:px-6"><div className="grid w-full grid-cols-[0.8fr_repeat(5,1fr)_0.8fr] grid-rows-2 overflow-hidden rounded-[999px] bg-[linear-gradient(#c58a52,#9a6235)] p-1.5 shadow-[inset_0_2px_6px_#0006,0_0_0_3px_#e2b04a,0_14px_28px_#000a]">
         {cell(leftQ)}{top.map(cell)}{cell(rightQ)}{bottom.map(cell)}
       </div></div>
       <p className="text-center text-xs opacity-85" aria-live="polite">{v.log.at(-1)}</p>
       {tag(pov)}
       {myTurn && <TurnBar start={v.turnStart} due={v.due} now={now} />}
-      {me !== null && (myTurn ? (pick === null ? <p className="grid min-h-12 place-items-center rounded-xl bg-black/25 text-center text-sm font-semibold">{`Chạm một ô dân của ${v.seats[me].name} (${me === pov ? 'hàng dưới' : 'hàng trên'}) để bốc sỏi`}</p>
+      {me !== null && (myTurn ? (pick === null ? <p className="grid min-h-12 place-items-center rounded-xl bg-white/85 shadow-[0_2px_8px_#7a3b1a1f] text-center text-sm font-semibold">{`Chạm một ô dân của ${v.seats[me].name} (${me === pov ? 'hàng dưới' : 'hàng trên'}) để bốc sỏi`}</p>
         : <div className="flex gap-2">
           <button className="btn btn-gold flex-1" disabled={busy} onClick={() => act({ cell: pick, dir: -flip })}><ArrowLeft size={18} /> Rải sang trái</button>
           <button className="btn btn-gold flex-1" disabled={busy} onClick={() => act({ cell: pick, dir: flip })}>Rải sang phải <ArrowRight size={18} /></button>
-        </div>) : <p className="grid min-h-12 place-items-center rounded-xl bg-black/25 text-sm font-semibold">{v.over ? 'Ván đã xong' : `Chờ ${v.seats[v.turn].name} đi`}</p>)}
+        </div>) : <p className="grid min-h-12 place-items-center rounded-xl bg-white/85 shadow-[0_2px_8px_#7a3b1a1f] text-sm font-semibold">{v.over ? 'Ván đã xong' : `Chờ ${v.seats[v.turn].name} đi`}</p>)}
     </div>
   )
 }

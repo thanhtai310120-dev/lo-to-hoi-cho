@@ -42,7 +42,6 @@ export function SettingsModal() {
       </div>}
       {tab === 'game' && <><p className="pt-3 text-sm text-muted text-pretty">Áp dụng cho các ván và phòng bạn tạo sau này. Ván đang chơi giữ nguyên luật cũ.</p><GameForm scope="online" value={p.game} onChange={p.setGame} /></>}
       {tab === 'look' && <div className="divide-y divide-line">
-        <Block label="Khung cảnh"><Segmented label="Khung cảnh" value={p.theme} onChange={(theme) => p.set({ theme })} options={[{ v: 'night', t: 'Đêm hội' }, { v: 'day', t: 'Ban ngày' }]} /></Block>
         <Row label="Giảm chuyển động" hint="Bỏ đèn nháy, pháo giấy và hoạt ảnh lồng quay."><Toggle label="Giảm chuyển động" on={p.motion === 'less'} onChange={(v) => p.set({ motion: v ? 'less' : 'full' })} /></Row>
       </div>}
     </Modal>

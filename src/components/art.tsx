@@ -4,7 +4,7 @@ import type { PersonaId } from '../engine/types'
 
 /** Mỗi chục một màu, dùng chung cho bóng, cột trên vé và bảng số: thấy màu là biết dò cột nào. */
 export const BALL_COLORS = ['#D01F30', '#D9640A', '#16805A', '#2160C4', '#7B2CBF', '#3F4768']
-export const ballColor = (n: number) => BALL_COLORS[Math.min(5, Math.floor((n - 1) / 10))]
+export const ballColor = (n: number) => BALL_COLORS[Math.min(5, Math.floor(n / 10))]
 export const Ball = ({ n, className = '' }: { n: number; className?: string }) =>
   <span className={`ball ${className}`} style={{ '--c': ballColor(n) } as React.CSSProperties}><b>{n}</b></span>
 
@@ -77,3 +77,20 @@ export const Fair = memo(() => (
     </svg>
   </div>
 ))
+
+/** Hoa văn mặt trống đồng: vòng tròn đồng tâm, ngôi sao giữa và tia. Chỉ để trang trí. */
+export function Drum({ className = '', color = '#f3c96a' }: { className?: string; color?: string }) {
+  return (
+    <svg viewBox="0 0 200 200" className={className} aria-hidden="true">
+      <g fill="none" stroke={color} strokeWidth="1.4">
+        {[96, 88, 70, 64, 44, 38, 16].map((r) => <circle key={r} cx="100" cy="100" r={r} />)}
+        <path d="M100 74a26 26 0 0 1 26 26M100 126a26 26 0 0 1-26-26" />
+      </g>
+      <g fill={color}>
+        <path d="M100 22l3 16h-6zM100 178l3-16h-6zM22 100l16 3v-6zM178 100l-16 3v-6zM45 45l13 9-4 4zM155 155l-13-9 4-4zM155 45l-9 13-4-4zM45 155l9-13 4 4z" />
+        <path d="M100 62l4 22 18-14-14 18 22 4-22 4 14 18-18-14-4 22-4-22-18 14 14-18-22-4 22-4-14-18 18 14z" />
+        <circle cx="100" cy="100" r="6" />
+      </g>
+    </svg>
+  )
+}

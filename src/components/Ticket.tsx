@@ -19,10 +19,10 @@ export const Ticket = memo(({ card, index, settings, called, onMark, onZoom, won
   const status = won ? 'Vé thắng' : need === 0 ? 'Đủ rồi, kinh đi!' : need === 1 ? (waiting.length > 3 ? 'Chờ 1 số nữa' : `Chờ số ${waiting.join(', ')}`) : rowsNeeded(settings) > 1 ? `Được ${rows.length}/${rowsNeeded(settings)} hàng, thiếu ${need} số` : `Còn thiếu ${need} số`
   return (
     <section className="ticket" style={{ '--h': TICKET_HUES[index % TICKET_HUES.length] } as React.CSSProperties} aria-label={label ?? `Vé ${card.no}`}>
-      <header className="flex min-h-9 items-center justify-between gap-2 pl-2 text-white">
-        <span className="truncate text-sm font-extrabold">{label ?? `Vé ${card.no}`}{showStatus && missed > 0 && !won && <span className="font-semibold"> (sót {missed} số)</span>}</span>
+      <header className="flex min-h-9 items-center justify-between gap-2 pl-2 text-[#3a0610]">
+        <span className="truncate font-slab text-base font-black text-[#a00d24]">{label ?? `Vé ${card.no}`}{showStatus && missed > 0 && !won && <span className="font-semibold"> (sót {missed} số)</span>}</span>
         <span className="flex shrink-0 items-center gap-1">
-          {showStatus && <span className={`text-sm font-semibold ${need <= 1 ? 'rounded-md bg-gold px-2 py-0.5 text-plum' : 'pr-1'}`}>{status}</span>}
+          {showStatus && <span className={`text-sm font-semibold ${need <= 1 ? 'rounded-md bg-[#c8102e] px-2 py-0.5 text-white' : 'pr-1 text-[#7a4a2a]'}`}>{status}</span>}
           {onZoom && <button className="grid size-9 place-items-center" onClick={onZoom} aria-label={`Phóng to vé ${card.no}`}><Maximize2 size={17} /></button>}
         </span>
       </header>

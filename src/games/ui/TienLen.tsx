@@ -32,11 +32,11 @@ export function TienLenBoard({ v, me, act, now, busy }: { v: TLView; me: number 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-2 text-ink">
       <div className="flex gap-1.5">{others.map(seatBox)}</div>
-      <section className="felt flex min-h-44 flex-1 rounded-[26px] flex-col items-center justify-center gap-2 px-3 py-4" aria-live="polite">
+      <section className="felt jade flex min-h-44 flex-1 rounded-[26px] flex-col items-center justify-center gap-2 px-3 py-4" aria-live="polite">
         {v.trick ? <>
           <div key={v.trick.cards.join()} className="pop flex justify-center" style={{ '--cw': 'clamp(50px, 13vw, 84px)' } as React.CSSProperties}>{v.trick.cards.map((c, k) => <PlayingCard key={c} c={c} style={{ marginLeft: k ? 'calc(var(--cw) * -0.38)' : 0, rotate: `${(k - (v.trick!.cards.length - 1) / 2) * 4}deg` }} />)}</div>
-          <p className="rounded-full bg-white px-3 py-1 text-sm font-bold text-ink shadow-[0_2px_6px_#7a3b1a22]">{v.seats[v.trick.by].name}: {describe(v.trick.cards)}</p>
-        </> : !v.over && <p className="font-slab text-xl text-[#c8102e]">{v.seats[v.turn].name} {me === v.turn ? '(bạn) ' : ''}dẫn bài</p>}
+          <p className="rounded-full bg-[#000a] px-3 py-1 text-sm font-bold text-[#f3dcbc]">{v.seats[v.trick.by].name}: {describe(v.trick.cards)}</p>
+        </> : !v.over && <p className="font-slab text-xl text-[#f7d36b]">{v.seats[v.turn].name} {me === v.turn ? '(bạn) ' : ''}dẫn bài</p>}
         <p className="muted-ink max-w-md text-center text-xs font-semibold">{v.log.at(-1)}</p>
       </section>
       {v.over && v.reveal && me !== null && <p className="text-center text-sm">Ván đã xong.</p>}

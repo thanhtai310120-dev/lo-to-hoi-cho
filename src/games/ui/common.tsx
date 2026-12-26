@@ -47,7 +47,7 @@ export function SeatSwitch({ humans, me, names, setMe, done }: { humans?: number
   if (!humans || humans.length < 2 || !setMe) return null
   return (
     <div className="flex gap-1 overflow-x-auto text-sm" role="tablist" aria-label="Đang chơi cho">
-      {humans.map((h) => <button key={h} role="tab" aria-selected={h === me} onClick={() => setMe(h)} className={`shrink-0 rounded-lg px-3 py-1.5 font-bold ${h === me ? 'bg-[#1f7a5a] text-white' : 'bg-white shadow-[0_2px_6px_#7a3b1a1f]'}`}>{names[h]}{done?.(h) ? ' ✓' : ''}</button>)}
+      {humans.map((h) => <button key={h} role="tab" aria-selected={h === me} onClick={() => setMe(h)} className={`shrink-0 rounded-lg px-3 py-1.5 font-bold ${h === me ? 'btn-gold text-[#5a0a12]' : 'bg-[#2a0308] text-[#fff2b8] shadow-[inset_0_0_0_1px_#b8862f,0_2px_6px_#7a3b1a1f]'}`}>{names[h]}{done?.(h) ? ' ✓' : ''}</button>)}
     </div>
   )
 }
@@ -55,16 +55,16 @@ export function SeatSwitch({ humans, me, names, setMe, done }: { humans?: number
 /** Chọn tiền cược ván này: gõ số tùy ý hoặc bấm nhanh. Không quá số xu đang có. */
 export function BetPicker({ chips, value, base, onBet, onReady, ready, busy }: { chips: number; value: number; base: number; onBet: (n: number) => void; onReady: () => void; ready: boolean; busy?: boolean }) {
   const max = Math.max(1, chips), quick = [...new Set([base, base * 2, base * 5, base * 10].filter((x) => x <= max))].slice(0, 4)
-  if (ready) return <p className="grid min-h-12 place-items-center rounded-xl bg-white/85 shadow-[0_2px_8px_#7a3b1a1f] text-sm font-semibold">Đã chốt cược {value.toLocaleString('vi-VN')} xu, chờ người khác</p>
+  if (ready) return <p className="grid min-h-12 place-items-center rounded-xl bg-[#2a0308e6] shadow-[inset_0_0_0_1px_#b8862f88] text-sm font-semibold">Đã chốt cược {value.toLocaleString('vi-VN')} xu, chờ người khác</p>
   return (
-    <div className="space-y-2 rounded-2xl bg-white/85 shadow-[0_2px_8px_#7a3b1a1f] p-2">
+    <div className="space-y-2 rounded-2xl bg-[#2a0308e6] shadow-[inset_0_0_0_1px_#b8862f88] p-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-bold">Cược ván này <span className="font-normal opacity-80">(có {chips.toLocaleString('vi-VN')} xu)</span></span>
         <Stepper label="Tiền cược ván này" value={Math.min(value, max)} min={1} max={max} step={Math.max(1, base)} unit="xu" onChange={onBet} />
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {quick.map((q) => <button key={q} onClick={() => onBet(q)} className={`min-h-10 flex-1 rounded-lg px-2 text-sm font-extrabold ${value === q ? 'bg-[#1f7a5a] text-white' : 'bg-white shadow-[0_2px_6px_#7a3b1a1f]'}`}>{q.toLocaleString('vi-VN')}</button>)}
-        <button onClick={() => onBet(max)} className={`min-h-10 flex-1 rounded-lg px-2 text-sm font-extrabold ${value === max ? 'bg-fest text-white' : 'bg-white shadow-[0_2px_6px_#7a3b1a1f]'}`}>Tất tay</button>
+        {quick.map((q) => <button key={q} onClick={() => onBet(q)} className={`min-h-10 flex-1 rounded-lg px-2 text-sm font-extrabold ${value === q ? 'btn-gold text-[#5a0a12]' : 'bg-[#2a0308] text-[#fff2b8] shadow-[inset_0_0_0_1px_#b8862f,0_2px_6px_#7a3b1a1f]'}`}>{q.toLocaleString('vi-VN')}</button>)}
+        <button onClick={() => onBet(max)} className={`min-h-10 flex-1 rounded-lg px-2 text-sm font-extrabold ${value === max ? 'bg-fest text-white' : 'bg-[#2a0308] text-[#fff2b8] shadow-[inset_0_0_0_1px_#b8862f,0_2px_6px_#7a3b1a1f]'}`}>Tất tay</button>
       </div>
       <button className="btn btn-gold w-full" disabled={busy} onClick={onReady}>Chốt cược {Math.min(value, max).toLocaleString('vi-VN')} xu</button>
     </div>

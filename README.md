@@ -1,10 +1,16 @@
-# Lô Tô – Hội Chợ Việt Nam
+# Trò Chơi Dân Gian Việt
 
-**Chơi ngay:** https://thanhtai310120-dev.github.io/lo-to-hoi-cho/
+**Chơi ngay:** https://thanhtai310120-dev.github.io/tro-choi-dan-gian-viet/
 
 Bản này chạy trên GitHub Pages (tự build mỗi lần đẩy mã lên nhánh `main`) và dùng dự án Supabase `lo-to-hoi-cho`. Khóa trong `.env.production` là khóa publishable, được phép công khai.
 
-Game lô tô chạy trên trình duyệt: chơi một mình, chơi chung một máy, hoặc mở phòng online cho cả nhóm, mỗi người mua nhiều vé, tối đa 50 vé một phòng. Vé in đủ 60 số, có máy chơi cùng (biết dò vé và lên tiếng), có MC hô 60 câu vần bằng tiếng Việt.
+Lô tô và 6 trò chơi ngày Tết chạy trên trình duyệt. Lô tô: chơi một mình, chơi chung một máy, hoặc mở phòng online cho cả nhóm, mỗi người mua nhiều vé, tối đa 50 vé một phòng. Vé in đủ 60 số, có máy chơi cùng (biết dò vé và lên tiếng), có MC hô 60 câu vần bằng tiếng Việt.
+
+## Tài khoản
+
+Khách vào chơi bằng tên như cũ. Ai muốn giữ ví xu khi đổi máy thì đăng ký bằng **tên đăng nhập và mật khẩu**, không hỏi email hay số điện thoại. Supabase cần một địa chỉ email nên máy tạo địa chỉ giả từ mã băm của tên đăng nhập (không ai nhận thư ở đó); vì vậy mục *Confirm email* trong Supabase phải tắt. Bảng `public.profiles` chỉ lưu tên đăng nhập, tên hiển thị và số xu (migration `0004_accounts.sql`). Quên mật khẩu thì không lấy lại được.
+
+Vé lô tô: 6 cột 1–9, 10–19, 20–29, 30–39, 40–49, 50–60, 12 hàng, mỗi hàng 5 số, đủ 60 số.
 
 - [Kiến trúc và các quyết định kỹ thuật](docs/KIEN_TRUC.md)
 - [Báo cáo kiểm thử](docs/KIEM_THU.md)

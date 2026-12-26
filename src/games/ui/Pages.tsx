@@ -22,21 +22,21 @@ const Rules = ({ m }: { m: Meta }) => <>{m.rules.map((r, i) => <p key={i}>{r}</p
 /** Lưới trò chơi Tết ở trang chủ. */
 export function WalletBadge() {
   const xu = useWallet((w) => w.xu)
-  return <span className="xu-badge text-sm" title="Ví xu dùng chung cho mọi trò, chỉ để chơi vui"><i className="coin" />Ví {xu.toLocaleString('vi-VN')}</span>
+  return <span className="xu-badge text-sm" title="Ví xu dùng chung cho mọi trò, chỉ để chơi vui"><i className="coin" />{xu.toLocaleString('vi-VN')}</span>
 }
 export function GamesGrid() {
   return (
-    <section className="w-full max-w-md lg:max-w-2xl" aria-label="Trò chơi ngày Tết">
-      <div>
-        <h2 className="mb-3 flex items-center justify-between gap-2 px-1 font-slab text-2xl text-[#c8102e]">Trò chơi ngày Tết <span className="font-sans text-xs font-semibold text-muted">6 trò</span></h2>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {GAME_ORDER.map((id) => { const m = META[id], ready = !!engineOf(id); return (
-            <li key={id}><button disabled={!ready} onClick={() => go('g', id)} className="group flex min-h-[74px] w-full items-center gap-2.5 rounded-[20px] bg-white p-2.5 text-left text-ink shadow-[0_3px_0_#e9d6b4,0_6px_14px_#7a3b1a1f] transition hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-55">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl transition group-hover:-rotate-3" style={{ background: m.color }}><GameIcon id={id} className="size-10" /></span>
-              <span className="min-w-0"><b className="block leading-tight">{m.title}</b><span className="text-[11px] text-muted">{ready ? `${m.seats[0] === m.seats[1] ? m.seats[0] : `${m.seats[0]}–${m.seats[1]}`} người` : 'Sắp có'}</span></span>
-            </button></li>) })}
-        </ul>
-      </div>
+    <section className="w-full" aria-label="Trò chơi ngày Tết">
+      <h2 className="rule-gold mb-3 font-slab text-lg font-black text-[#f7d36b]">Sảnh trò chơi Tết</h2>
+      <ul className="grid grid-cols-3 gap-2.5">
+        {GAME_ORDER.map((id) => { const m = META[id], ready = !!engineOf(id); return (
+          <li key={id}><button disabled={!ready} onClick={() => go('g', id)}
+            className="group relative flex h-[132px] w-full flex-col items-center justify-end overflow-hidden rounded-[18px] text-[#fff4dc] shadow-[0_0_0_1.5px_#f3c96a,0_0_0_3px_#2a0308,0_8px_16px_#0009] transition hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-55"
+            style={{ background: `linear-gradient(160deg, ${m.color}, color-mix(in oklab, ${m.color}, #000 55%))` }}>
+            <span className="absolute top-3 left-1/2 grid size-[62px] -translate-x-1/2 place-items-center rounded-full bg-[#ffffff22] shadow-[inset_0_0_0_1.5px_#fff2b866] transition group-hover:scale-105"><GameIcon id={id} className="size-12" /></span>
+            <span className="w-full bg-[linear-gradient(#0000,#00000088)] px-1 pt-3 pb-2 text-[13px] font-extrabold leading-tight">{m.title.replace(' Tôm Cá', '')}<span className="block text-[10px] font-semibold text-[#f3dcbc]">{ready ? `${m.seats[0] === m.seats[1] ? m.seats[0] : `${m.seats[0]}–${m.seats[1]}`} người` : 'Sắp có'}</span></span>
+          </button></li>) })}
+      </ul>
     </section>
   )
 }

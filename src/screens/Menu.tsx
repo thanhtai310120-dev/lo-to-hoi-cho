@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { install, useInstall } from '../lib/install'
 import { GamesGrid, WalletBadge } from '../games/ui/Pages'
 import { isTableCode, savedTable, useTable } from '../games/online'
-import { BookOpen, Clock3, Download, Info, Plus, Settings, Trash2, Wifi } from 'lucide-react'
+import { BookOpen, Clock3, DoorOpen, Download, House, Info, Plus, Settings, Trash2, UserRound, Wifi } from 'lucide-react'
+import { useAccount } from '../online/account'
 import { Ball } from '../components/art'
 import { GameForm } from '../components/GameForm'
 import { MAX_CARDS, MAX_CARDS_EACH } from '../engine/cards'
@@ -17,37 +18,63 @@ import { go, toast, useUI } from '../store/ui'
 
 export function Home() {
   const canInstall = useInstall((s) => !!s.event), game = useLocal((s) => s.game), resumable = game && ['playing', 'paused', 'ready'].includes(game.status)
-  const ghost = 'flex min-h-12 items-center justify-center rounded-2xl border-[1.5px] border-white/60 px-3 font-extrabold text-white hover:bg-white/10'
+  const profile = useAccount((s) => s.profile)
+  const ghost = 'btn btn-soft btn-sm w-full'
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-4 py-5 lg:grid lg:max-w-5xl lg:grid-cols-2 lg:content-center lg:items-start lg:gap-x-10 lg:py-10">
-      <div className="flex items-center gap-2 lg:col-span-2">
-        <WalletBadge />
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-4 pt-4 pb-28 lg:max-w-5xl">
+      <div className="flex items-center gap-2">
+        <button onClick={() => go('account')} className="flex min-w-0 items-center gap-2 rounded-full pr-2 text-left" aria-label={profile ? `Tài khoản ${profile.display_name}` : 'Đăng nhập'}>
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#3a0610] p-[3px] shadow-[0_0_0_2.5px_#e0a42c]"><UserRound size={20} className="text-[#f3c96a]" /></span>
+          <span className={`min-w-0 leading-tight ${profile ? '' : 'hidden min-[380px]:block'}`}><b className="block truncate text-sm">{profile ? profile.display_name : 'Khách'}</b><span className="text-[11px] text-muted">{profile ? 'Đã đăng nhập' : 'Chơi thử'}</span></span>
+        </button>
+        {!profile && <button className="btn btn-gold btn-sm min-h-9 whitespace-nowrap px-3 text-xs" onClick={() => go('account')}>Đăng nhập</button>}
         <span className="flex-1" />
-        <MuteButton />
+        <WalletBadge />
         <button className="icon-btn" onClick={() => useUI.getState().openSettings(true)} aria-label="Cài đặt"><Settings size={19} /></button>
       </div>
-      <section className="relative overflow-hidden rounded-[28px] bg-[#c8102e] px-5 pt-6 pb-5 text-white shadow-[0_12px_26px_#c8102e44]">
-        <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 size-40 opacity-35 [background:radial-gradient(circle,#f4b63f_0_18%,transparent_19%),radial-gradient(circle_at_50%_0%,#ffd5d5_0_22%,transparent_23%),radial-gradient(circle_at_100%_50%,#ffd5d5_0_22%,transparent_23%),radial-gradient(circle_at_50%_100%,#ffd5d5_0_22%,transparent_23%),radial-gradient(circle_at_0%_50%,#ffd5d5_0_22%,transparent_23%)]" />
-        <p className="text-sm font-bold text-[#ffd98a]">Hội chợ Tết</p>
-        <h1 className="font-slab text-[clamp(3.6rem,17vw,5.5rem)] leading-[.9]">Lô Tô</h1>
-        <p className="mt-1 mb-5 text-[15px] text-[#ffe3e3]">MC hô câu vần, cả nhà cùng dò vé</p>
-        <nav className="space-y-2.5" aria-label="Trình đơn chính">
-          <button className="btn min-h-14 w-full bg-white text-lg text-[#c8102e] [--edge:#8a0b20]" onClick={() => go('modes')}>Bắt đầu chơi</button>
-          {resumable && <button className={`${ghost} w-full`} onClick={() => go('play')}>Chơi tiếp ván dở</button>}
-          {savedTable() && onlineConfigured && <button className={`${ghost} w-full`} onClick={() => { void useTable.getState().restore() }}>Trở lại bàn chơi Tết</button>}
-          {savedRoom() && onlineConfigured && <button className={`${ghost} w-full`} onClick={() => { void useOnline.getState().restore() }}>Trở lại phòng online</button>}
-          <div className="grid grid-cols-2 gap-2.5"><button className={ghost} onClick={() => go('create')}>Tạo phòng</button><button className={`${ghost} whitespace-nowrap`} onClick={() => go('join')}>Tham gia phòng</button></div>
-        </nav>
-      </section>
-      <div className="flex flex-col gap-4">
-        <GamesGrid />
-        <div className="grid grid-cols-3 gap-2">
-          {([[BookOpen, 'Hướng dẫn', () => go('guide')], [Clock3, 'Lịch sử', () => go('history')], [Info, 'Giới thiệu', () => go('about')]] as const).map(([I, t, f]) =>
-            <button key={t} onClick={f} className="flex min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border-[1.5px] border-line bg-white px-2 text-sm font-semibold"><I size={16} className="text-[#c8102e]" />{t}</button>)}
+      <header className="text-center">
+        <p className="text-xs font-extrabold text-[#f3c96a]">Vui Xuân cùng gia đình</p>
+        <h1 className="title-gold mt-1 text-[clamp(2.4rem,11vw,3.6rem)] leading-[1.02] drop-shadow-[0_3px_0_#5a0912]">Trò Chơi<br className="lg:hidden" /> Dân Gian Việt</h1>
+      </header>
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+        <section className="relative flex items-center gap-4 rounded-[22px] bg-[linear-gradient(135deg,#b0182c,#6e0a17)] p-4 shadow-[0_0_0_1.5px_#f3c96a,0_0_0_3.5px_#4a0710,0_0_0_4.5px_#b8862f,0_14px_26px_#000b]">
+          <Ball n={27} className="w-[72px] shrink-0 min-[380px]:w-[92px]" />
+          <div className="min-w-0 flex-1">
+            <h2 className="font-slab text-[28px] font-black leading-none text-[#fff2b8]">Lô Tô</h2>
+            <p className="mt-1 mb-3 text-xs text-[#ffd9c2]">MC hô câu vần · tối đa 50 vé một phòng</p>
+            <nav className="space-y-2" aria-label="Lô tô">
+              <div className="flex flex-wrap gap-2"><button className="btn btn-gold btn-sm flex-[1.3] whitespace-nowrap px-3" onClick={() => go('modes')}>Chơi ngay</button><button className="btn btn-soft btn-sm flex-1 whitespace-nowrap" onClick={() => go('join')}>Vào phòng</button></div>
+              {resumable && <button className={ghost} onClick={() => go('play')}>Chơi tiếp ván dở</button>}
+              {savedRoom() && onlineConfigured && <button className={ghost} onClick={() => { void useOnline.getState().restore() }}>Trở lại phòng online</button>}
+            </nav>
+          </div>
+        </section>
+        <div className="flex flex-col gap-3">
+          {savedTable() && onlineConfigured && <button className={ghost} onClick={() => { void useTable.getState().restore() }}>Trở lại bàn chơi Tết</button>}
+          <GamesGrid />
+          <div className="grid grid-cols-3 gap-2">
+            {([[BookOpen, 'Hướng dẫn', () => go('guide')], [Plus, 'Tạo phòng', () => go('create')], [Info, 'Giới thiệu', () => go('about')]] as const).map(([I, t, f]) =>
+              <button key={t} onClick={f} className="btn btn-soft btn-sm whitespace-nowrap px-2"><I size={16} />{t}</button>)}
+          </div>
+          {canInstall && <button className="btn btn-soft w-full" onClick={() => void install()}><Download size={18} /> Cài thành app</button>}
         </div>
-        {canInstall && <button className="btn btn-soft w-full" onClick={() => void install()}><Download size={18} /> Cài thành app</button>}
       </div>
+      <BottomNav />
     </main>
+  )
+}
+
+/** Thanh điều hướng dưới cùng kiểu app game. */
+export function BottomNav() {
+  const page = useUI((s) => s.route.page)
+  const items = [[House, 'Sảnh', 'home'], [DoorOpen, 'Vào phòng', 'join'], [Clock3, 'Lịch sử', 'history'], [UserRound, 'Tài khoản', 'account']] as const
+  return (
+    <nav aria-label="Điều hướng chính" className="fixed inset-x-0 bottom-0 z-30 bg-[linear-gradient(#2a0308f2,#150103)] pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_#b8862f]">
+      <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
+        {items.map(([I, t, to]) => { const on = page === to; return (
+          <button key={to} onClick={() => go(to)} aria-current={on ? 'page' : undefined} className={`flex min-h-13 flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold ${on ? 'text-[#f7d36b]' : 'text-muted hover:text-ink'}`}><I size={21} strokeWidth={on ? 2.6 : 2} />{t}</button>) })}
+      </div>
+    </nav>
   )
 }
 

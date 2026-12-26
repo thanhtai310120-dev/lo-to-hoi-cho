@@ -1,31 +1,39 @@
 @import "tailwindcss";
-@import "@fontsource/alfa-slab-one/400.css";
+@import "@fontsource/playfair-display/800.css";
+@import "@fontsource/playfair-display/900.css";
 @import "@fontsource/be-vietnam-pro/400.css";
 @import "@fontsource/be-vietnam-pro/600.css";
 @import "@fontsource/be-vietnam-pro/800.css";
-@import "@fontsource/baloo-2/700.css";
-@import "@fontsource/baloo-2/800.css";
+@import "@fontsource/be-vietnam-pro/900.css";
 
 @theme {
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
-  --font-slab: "Baloo 2", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-slab: "Playfair Display", Georgia, serif;
+  --font-num: "Be Vietnam Pro", system-ui, sans-serif;
   --color-ink: var(--ink); --color-muted: var(--muted); --color-panel: var(--panel); --color-panel2: var(--panel2); --color-line: var(--line);
   --color-gold: #e3a21a; --color-fest: #c8102e; --color-tang: #e8641c; --color-plum: #2b1a12; --color-paper: #fffaf0; --color-jade: #1f7a5a; --color-cream: #fbf3e4;
 }
 :root, :root[data-scene="day"], :root[data-scene="night"] {
-  /* Phương án B · Chiếu hoa ngày Tết: nền kem rắc hoa mai, đỏ và xanh ngọc. */
-  --sky: radial-gradient(circle at 12px 12px, #f4b63f55 2px, transparent 2.6px) 0 0 / 34px 34px,
-         radial-gradient(circle at 29px 29px, #c8102e1f 2px, transparent 2.6px) 0 0 / 34px 34px, #fbf3e4;
-  --ink: #2b1a12; --muted: #6e5040; --panel: #ffffff; --panel2: #f6ead4; --line: #e9d6b4; --link: #c8102e;
-  --red: #c8102e; --red-dark: #8a0b20; --jade: #1f7a5a; --gold-b: #e3a21a; --card-shadow: 0 3px 0 #e9d6b4, 0 6px 14px #7a3b1a1f;
-  color-scheme: light;
+  /* Cung Đình: đỏ son, vàng kim, hoa văn trống đồng. */
+  --sky: radial-gradient(640px 460px at 50% 40px, #a3172a, transparent 70%), linear-gradient(#5a0912, #1c0205 70%) fixed;
+  --ink: #fff4dc; --muted: #e8c9a8; --panel: #5e0d18; --panel2: #2a0308; --line: #b8862f66; --link: #f7d36b;
+  --red: #c8102e; --red-dark: #8a0b20; --jade: #1f7a5a; --gold: #f3c96a; --gold-d: #b8862f; --paper: #fdf3dd; --paper-ink: #3a0610;
+  --gold-grad: linear-gradient(#fff2b8, #f8d264 35%, #e0a42c 65%, #b97a16);
+  --frame: 0 0 0 1.5px #f3c96a, 0 0 0 3.5px #2a0308, 0 0 0 4.5px #b8862f;
+  --card-shadow: var(--frame), 0 14px 26px #000a;
+  color-scheme: dark;
 }
-html { background: #fbf3e4; -webkit-tap-highlight-color: transparent; }
+html { background: #1c0205; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; color: var(--ink); font-family: var(--font-sans); min-height: 100dvh; overflow-x: clip; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); font-synthesis: none; }
 button, a { touch-action: manipulation; }
 button { cursor: pointer; } button:disabled { cursor: not-allowed; }
-:focus-visible { outline: 3px solid #1f7a5a; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #f7d36b; outline-offset: 2px; }
 input, select { font-size: 16px; }
+.title-gold { font-family: var(--font-slab); font-weight: 900; background: linear-gradient(#fff6cf, #f7d36b 45%, #c98a1c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rule-gold { display: flex; align-items: center; gap: 10px; }
+.rule-gold::before, .rule-gold::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #f3c96a); }
+.rule-gold::after { background: linear-gradient(270deg, transparent, #f3c96a); }
+.paper { background: var(--paper); color: var(--paper-ink); }
 
 @layer components {
   /* Nút kiểu biển gỗ: có cạnh dày bên dưới, bấm xuống thì lún. */
@@ -33,17 +41,18 @@ input, select { font-size: 16px; }
   .btn:hover:not(:disabled) { filter: brightness(1.07); }
   .btn:active:not(:disabled) { translate: 0 3px; box-shadow: 0 1px 0 var(--edge); }
   .btn:disabled { opacity: .5; }
-  .btn-gold { --edge: #8a0b20; background: #c8102e; color: #fff; }
-  .btn-red { --edge: #6e0819; background: #a00d24; color: #fff; }
-  .btn-jade { --edge: #145a42; background: #1f7a5a; color: #fff; }
-  .btn-soft { --edge: #e9d6b4; background: #fff; color: var(--ink); border: 1.5px solid #e9d6b4; }
-  .btn-sm { @apply min-h-11 px-4 text-sm rounded-lg; }
-  .icon-btn { @apply grid place-items-center size-11 rounded-full shrink-0; background: #fff; color: #c8102e; box-shadow: 0 2px 8px #7a3b1a22; }
-  .icon-btn:hover { filter: brightness(1.12); }
-  .panel { @apply rounded-3xl; background: #fff; box-shadow: var(--card-shadow); }
-  .field { @apply w-full rounded-xl min-h-12 px-4 font-semibold; background: #fffaf0; color: var(--ink); border: 2px solid #e9d6b4; }
-  .field:focus { outline: none; border-color: #1f7a5a; }
-  .field::placeholder { color: var(--muted); font-weight: 400; }
+  .btn-gold { --edge: #6e3f06; background: var(--gold-grad); color: #5a0a12; box-shadow: inset 0 2px 0 #fff8d6, inset 0 -3px 0 #9a5e0c, 0 4px 0 var(--edge), 0 8px 14px #0007; }
+  .btn-gold:active:not(:disabled) { box-shadow: inset 0 2px 0 #fff8d6, inset 0 -2px 0 #9a5e0c, 0 1px 0 var(--edge); }
+  .btn-red { --edge: #5a0612; background: linear-gradient(#e0263c, #a00d24); color: #fff; box-shadow: inset 0 1px 0 #ff8a96, 0 4px 0 var(--edge); }
+  .btn-jade { --edge: #0b3b2a; background: linear-gradient(#2a9a72, #1a6a4e); color: #fff; box-shadow: inset 0 1px 0 #7fe0bb, 0 4px 0 var(--edge); }
+  .btn-soft { --edge: #12010399; background: #2a0308; color: #fff2b8; border: 1.5px solid #f3c96a; }
+  .btn-sm { @apply min-h-11 px-4 text-sm rounded-xl; }
+  .icon-btn { @apply grid place-items-center size-11 rounded-full shrink-0; background: #2a0308; color: #f3c96a; border: 1.5px solid #b8862f; }
+  .icon-btn:hover { filter: brightness(1.2); }
+  .panel { @apply rounded-3xl; background: linear-gradient(#7d1222, #4e0912); box-shadow: var(--card-shadow); color: var(--ink); }
+  .field { @apply w-full rounded-xl min-h-12 px-4 font-semibold; background: #fff8ea; color: #3a0610; border: 1.5px solid #b8862f; }
+  .field:focus { outline: none; border-color: #f7d36b; box-shadow: 0 0 0 3px #f7d36b55; }
+  .field::placeholder { color: #8a6a55; font-weight: 400; }
 }
 
 /* Bóng đèn chạy quanh biển hiệu: nét chấm tròn của SVG, hai lớp sáng luân phiên. */
@@ -57,43 +66,44 @@ input, select { font-size: 16px; }
 
 /* Sân khấu: rèm nhung đỏ, diềm vàng, vệt đèn rọi. */
 .stage { position: relative; isolation: isolate; overflow: hidden; color: #fff4dc;
-  background: radial-gradient(90% 120% at 50% 0%, #ffcf5a40, transparent 60%), repeating-linear-gradient(90deg, #7d0a1a 0 14px, #9c1022 14px 30px, #6a0716 30px 42px); }
-.stage::after { content: ""; position: absolute; inset: auto 0 0; height: 24%; z-index: -1; background: linear-gradient(#5a2a12, #35140a); border-top: 3px solid #ffc629; }
-.stage-sm::after { height: 33%; } .stage-tall::after { height: 30%; }
+  background: linear-gradient(135deg, #b0182c, #6e0a17); box-shadow: 0 0 0 1.5px #f3c96a, 0 0 0 3.5px #4a0710, 0 0 0 4.5px #b8862f, 0 12px 22px #000a; }
+.stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .13;
+  background: radial-gradient(circle, transparent 0 20%, #ffd98a 20.5% 21.5%, transparent 22% 34%, #ffd98a 34.5% 35.5%, transparent 36% 46%, #ffd98a 46.5% 47.5%, transparent 48%) 12% 50% / 260px 260px no-repeat; }
+.stage .bulbs, .stage .valance, .stage .beam { display: none; }
 .zoom-tall { --zoom-ar: .98; } .zoom-tall .cell { font-size: 9.600cqw; }
-.valance { position: absolute; inset: 0 0 auto; height: 22px; z-index: -1; background: radial-gradient(circle at 50% 0, #ffc629 0 15px, #a85f00 15.500px 17px, transparent 17.500px) 0 0 / 34px 22px repeat-x; }
-.beam { position: absolute; top: -10%; width: 30%; height: 130%; z-index: -1; background: linear-gradient(#ffe9a855, transparent 80%); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: sway 7s ease-in-out infinite alternate; }
+.valance { display: none; }
+.beam { display: none; animation: sway 7s ease-in-out infinite alternate; }
 @keyframes sway { from { rotate: -14deg } to { rotate: 14deg } }
 
 /* Bóng số */
 .ball { position: relative; display: grid; place-items: center; border-radius: 50%; aspect-ratio: 1; container-type: inline-size;
-  background: radial-gradient(circle at 34% 26%, #fff9, transparent 26%), radial-gradient(circle at 40% 35%, var(--c), color-mix(in oklab, var(--c), #000 42%)); box-shadow: 0 .08em .2em #0006; }
-.ball > b { display: grid; place-items: center; width: 70%; height: 70%; border-radius: 50%; background: #fff9ea; color: #2a0b3c; font: 400 43cqw/1 var(--font-slab); font-variant-numeric: lining-nums; letter-spacing: -.02em; }
+  background: radial-gradient(circle at 34% 26%, #fff9, transparent 26%), radial-gradient(circle at 35% 30%, #fff, #ffe6a3 40%, #e0a42c 75%, #a8741a); box-shadow: 0 .08em .2em #0008, inset 0 -.06em .1em #b9851d; }
+.ball > b { display: grid; place-items: center; width: 70%; height: 70%; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 .05em #c8102e; color: #c8102e; font: 900 42cqw/1 var(--font-slab); font-variant-numeric: lining-nums; letter-spacing: -.02em; }
 
 /* Vé lô tô: 6 cột theo chục, 12 hàng, mỗi hàng 5 số và 1 ô trống vàng, 3 hàng một khối. */
-.ticket { container-type: inline-size; border-radius: 10px; background: var(--h); padding: 3px; color: #2a0b3c; }
-.ticket .cells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; background: var(--h); border: 2px solid #fff9ea; border-radius: 5px; padding: 2px; overflow: hidden; }
-.col-head { display: grid; place-items: center; background: var(--c); color: #fff; font-weight: 800; font-size: max(12px, 3.6cqw); line-height: 1; padding: .45em 0; white-space: nowrap; }
-.col-head.hot { background: #ffc629; color: #35104a; }
-.cell { position: relative; display: grid; place-items: center; aspect-ratio: var(--ar, 1.3); min-width: 0; padding: 0; font: 400 min(8cqw, 46px)/1 var(--font-slab); letter-spacing: -.02em; color: #2a0b3c; background: color-mix(in oklab, var(--c) 9%, #fffaf0); }
+.ticket { container-type: inline-size; border-radius: 14px; background: #fdf3dd; padding: 5px; color: #3a0610; box-shadow: 0 0 0 2px #c8102e, 0 0 0 4px #fdf3dd, 0 0 0 5.5px #b8862f, 0 10px 20px #0009; }
+.ticket .cells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; background: #fdf3dd; border-radius: 9px; padding: 2px; overflow: hidden; }
+.col-head { display: grid; place-items: center; border-radius: 6px; background: linear-gradient(#b0182c, #7d0c1b); color: #fff2b8; font-weight: 800; font-size: max(12px, 3.6cqw); line-height: 1; padding: .45em 0; white-space: nowrap; }
+.col-head.hot { background: var(--gold-grad); color: #5a0a12; }
+.cell { position: relative; display: grid; place-items: center; aspect-ratio: var(--ar, 1.3); min-width: 0; padding: 0; border-radius: 7px; font: 800 min(6.4cqw, 38px)/1 var(--font-num); letter-spacing: -.02em; color: #3a0610; background: #fff; box-shadow: inset 0 0 0 1px #e6cfa4; }
 .cell.split { margin-top: 5px; }
-.cell .chip { position: absolute; inset: 6% 4%; border-radius: 999px; background: #d7182a; box-shadow: inset 0 0 0 .06em #ffc629; animation: drop .22s cubic-bezier(.2, 1.6, .5, 1); }
+.cell .chip { position: absolute; inset: 0; border-radius: 7px; background: radial-gradient(circle at 40% 35%, #ff4a5c, #c8102e 60%, #8a0718); box-shadow: inset 0 -2px 0 #6e0512; animation: drop .22s cubic-bezier(.2, 1.6, .5, 1); }
 .cell .chip + .n { color: #fff; }
-.cell .chip.fresh { background: #ff7a1a; box-shadow: inset 0 0 0 .09em #fff, 0 0 0 .06em #ffc629; }
+.cell .chip.fresh { background: radial-gradient(circle at 40% 35%, #ffb04a, #e0641c 60%, #a03a08); box-shadow: inset 0 0 0 2px #fff2b8; }
 .cell .n { position: relative; }
-.cell.gap { background: #ffd21f; }
-.cell.row-done { background: #ffdf7d; }
-.cell.wait::before { content: ""; position: absolute; inset: 3px; border: 2px dashed #d7182a; border-radius: 4px; animation: blink 1.2s steps(1) infinite; }
+.cell.gap { background: transparent; box-shadow: none; background-image: radial-gradient(circle, #e0a42c55 0 3px, transparent 3.5px); }
+.cell.row-done { background: #ffe3a0; }
+.cell.wait::before { content: ""; position: absolute; inset: 3px; border: 2px dashed #c8102e; border-radius: 6px; animation: blink 1.2s steps(1) infinite; }
 @container (min-width: 330px) { .cell { --ar: var(--zoom-ar, 1.6); } }
 @media (max-width: 500px) { @container (min-width: 330px) { .cell { --ar: var(--zoom-ar, 2.05); } } }
 @keyframes drop { from { scale: 1.7; opacity: 0 } }
 
 .num-board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; container-type: inline-size; }
-.num-board span { display: grid; place-items: center; aspect-ratio: 1 / .74; border-radius: 5px; font-weight: 600; font-size: max(13px, 3.6cqw); background: var(--panel2); color: var(--muted); font-variant-numeric: tabular-nums; }
-.num-board .on { background: var(--c); color: #fff; font-weight: 800; }
-.num-board .now { background: #ffc629; color: #35104a; font-weight: 800; box-shadow: 0 0 0 2px #d7182a; animation: lit 1s ease-in-out infinite alternate; }
+.num-board span { display: grid; place-items: center; aspect-ratio: 1 / .74; border-radius: 6px; font-weight: 700; font-size: max(13px, 3.6cqw); background: #2a0308; color: #e8c9a8aa; box-shadow: inset 0 0 0 1px #b8862f44; font-variant-numeric: tabular-nums; }
+.num-board .on { background: linear-gradient(#e0263c, #a00d24); color: #fff; font-weight: 800; box-shadow: none; }
+.num-board .now { background: var(--gold-grad); color: #5a0a12; font-weight: 900; box-shadow: 0 0 0 2px #fff2b8; animation: lit 1s ease-in-out infinite alternate; }
 .num-board .dim { opacity: .18; }
-@keyframes lit { to { box-shadow: 0 0 0 4px #d7182a99 } }
+@keyframes lit { to { box-shadow: 0 0 0 4px #f7d36b88 } }
 
 .wheel-spin { animation: turn 60s linear infinite; transform-origin: 200px 200px; }
 .cabin { animation: turn 60s linear infinite reverse; transform-box: fill-box; transform-origin: 50% 0; }
@@ -114,42 +124,44 @@ input, select { font-size: 16px; }
 .flip-in { animation: flip-in .35s ease-out; } @keyframes flip-in { from { rotate: y 90deg } }
 .shake { animation: shake .18s ease-in-out infinite alternate; } @keyframes shake { from { translate: -5px 2px; rotate: -6deg } to { translate: 5px -2px; rotate: 6deg } }
 .pop { animation: pop .4s cubic-bezier(.3, 1.6, .5, 1); } @keyframes pop { from { scale: .3; opacity: 0 } }
-.glow { box-shadow: 0 0 0 3px #1f7a5a, 0 0 16px #1f7a5a66; }
+.glow { box-shadow: 0 0 0 3px #f3c96a, 0 0 18px #ffd56a99; }
 .trail { animation: trail .5s ease-out; } @keyframes trail { from { box-shadow: inset 0 0 0 40px #ffc62999 } }
 @media (prefers-reduced-motion: reduce) { .flip-in, .shake, .pop, .trail { animation: none; } }
 
 
-/* ───────────── Trò chơi Tết · phương án B: chiếu cói viền đỏ, thẻ trắng, lá bài in lại ───────────── */
-/* Mặt bàn: chiếu cói viền đỏ hai đường chỉ. */
-.felt { position: relative; color: var(--ink);
-  background: repeating-linear-gradient(90deg, #00000010 0 1px, transparent 1px 6px), repeating-linear-gradient(0deg, #ffffff40 0 2px, transparent 2px 5px), radial-gradient(120% 90% at 50% 30%, #f3dcaa, #ddb878);
-  box-shadow: inset 0 0 0 3px #c8102e, inset 0 0 0 5px #fbf3e4, inset 0 0 0 6.5px #c8102e, 0 10px 24px #7a3b1a33; }
-/* Ô giữa bàn (chỗ đánh bài): giấy điệp sáng hơn nền chiếu một chút. */
-.mat { position: relative; color: #2b1a12; border-radius: 20px; background: #fffaf0e6; box-shadow: inset 0 0 0 1.5px #e9d6b4, 0 4px 12px #7a3b1a1f; }
-.mat .muted-ink { color: #6e5040; }
+/* ───────────── Trò chơi Tết · Cung Đình: bàn sơn mài đỏ (hoặc nỉ ngọc cho bài lá), khung vàng hai lớp ───────────── */
+.felt { position: relative; color: var(--ink); isolation: isolate;
+  background: radial-gradient(circle at 50% 30%, #c11d33, #7d0c1b 72%);
+  box-shadow: 0 0 0 2px #f3c96a, 0 0 0 6px #4a0710, 0 0 0 7.5px #b8862f, 0 16px 28px #000c; }
+.felt.jade { background: radial-gradient(circle at 50% 40%, #1f7a5a, #0d3b2b 75%); }
+.felt::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: .12; pointer-events: none;
+  background: radial-gradient(circle, transparent 0 18%, #ffd98a 18.5% 19.2%, transparent 19.7% 30%, #ffd98a 30.5% 31.2%, transparent 31.7% 42%, #ffd98a 42.5% 43.2%, transparent 43.7%) center / min(100%, 360px) auto no-repeat; aspect-ratio: auto; }
+/* Ô giữa bàn: lớp tối mờ có viền vàng mảnh. */
+.mat { position: relative; color: var(--ink); border-radius: 20px; background: #00000038; box-shadow: inset 0 0 0 1px #f3c96a66; }
+.mat .muted-ink { color: #f0d2b4; }
 
-/* Người chơi: thẻ trắng bo tròn, ảnh đại diện tròn có vòng đếm giờ màu xanh ngọc. */
-.seat { display: flex; min-width: 0; align-items: center; gap: .5rem; padding: .3rem .7rem .3rem .3rem; border-radius: 999px; background: #fff; color: var(--ink); box-shadow: 0 2px 8px #7a3b1a1f; }
-.seat.active { box-shadow: 0 0 0 2.5px #1f7a5a, 0 4px 12px #1f7a5a33; }
-.seat.me { box-shadow: 0 0 0 2px #c8102e, 0 2px 8px #7a3b1a1f; }
-.seat .ava { position: relative; display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; font: 800 16px/1 var(--font-slab); background: var(--c, #c8102e); }
-.seat.active .ava::before { content: ""; position: absolute; inset: -4px; border-radius: 50%;
-  background: conic-gradient(#1f7a5a calc(var(--p, 1) * 1turn), #1f7a5a26 0);
+/* Người chơi: viên tròn tối, ảnh đại diện có khung vàng, vòng đếm giờ vàng. */
+.seat { display: flex; min-width: 0; align-items: center; gap: .5rem; padding: .3rem .7rem .3rem .3rem; border-radius: 999px; background: #2a0308e6; color: var(--ink); box-shadow: inset 0 0 0 1px #b8862f88; }
+.seat.active { box-shadow: inset 0 0 0 1.5px #f3c96a, 0 0 14px #f7d36b55; }
+.seat.me { box-shadow: inset 0 0 0 1.5px #ff6b7a; }
+.seat .ava { position: relative; display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; font: 800 15px/1 var(--font-sans); background: var(--c, #c8102e); box-shadow: 0 0 0 2px #f3c96a; }
+.seat.active .ava::before { content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  background: conic-gradient(#fff2b8 calc(var(--p, 1) * 1turn), #f3c96a22 0);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
-.seat .ava .badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #fff; color: #6e5040; box-shadow: 0 0 0 1.5px #e9d6b4; }
+.seat .ava .badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #2a0308; color: #f3c96a; box-shadow: 0 0 0 1.5px #b8862f; }
 .seat-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
 .seat-row > * { flex: none; }
 .coin { display: inline-block; width: .95em; height: .95em; border-radius: 50%; vertical-align: -.12em; background: radial-gradient(circle at 35% 30%, #fff6c8, #f2c14e 45%, #b9851d); box-shadow: inset 0 0 0 1px #a8741a; }
 .xu-badge { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .35rem .8rem .35rem .5rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums;
-  color: #2b1a12; background: #fff; box-shadow: 0 2px 8px #7a3b1a22, inset 0 0 0 1.5px #e3a21a; }
-.tet-chip { border-radius: 999px; padding: .05rem .45rem; font-size: 11px; font-weight: 800; background: #f6ead4; color: #5b3a1f; white-space: nowrap; }
-.tet-chip.gold { background: #1f7a5a; color: #fff; }
+  color: #fff4dc; background: #2a0308; box-shadow: inset 0 0 0 1.5px #b8862f; }
+.tet-chip { border-radius: 999px; padding: .05rem .45rem; font-size: 11px; font-weight: 800; background: #2a0308; color: #f3dcbc; box-shadow: inset 0 0 0 1px #b8862f88; white-space: nowrap; }
+.tet-chip.gold { background: var(--gold-grad); color: #5a0a12; box-shadow: none; }
 .tet-chip.red { background: #c8102e; color: #fff; }
 
 /* Lá bài: giấy ngà, số và chất ở hai góc, J Q K có khung. Mặt sau đỏ viền trắng hoa văn. */
 .pcard { position: relative; flex: none; width: var(--cw, 56px); aspect-ratio: 5 / 7; border-radius: 9%; color: #1b1430; padding: 0;
   background: linear-gradient(160deg, #fffdf7 0%, #fbf3e0 100%); border: 1px solid #d9c7a0;
-  box-shadow: 0 1px 0 #0002, 0 4px 10px #7a3b1a33; container-type: inline-size; user-select: none; transition: translate .14s, rotate .14s, box-shadow .14s; }
+  box-shadow: 0 1px 0 #0003, 0 4px 10px #0007; container-type: inline-size; user-select: none; transition: translate .14s, rotate .14s, box-shadow .14s; }
 .pcard.red { color: #c3121f; }
 .pcard .r, .pcard .r2 { position: absolute; display: flex; flex-direction: column; align-items: center; font: 800 25cqw/1 var(--font-sans); letter-spacing: -.05em; }
 .pcard .r { top: 5%; left: 7%; } .pcard .r2 { bottom: 5%; right: 7%; rotate: 180deg; }
@@ -157,8 +169,8 @@ input, select { font-size: 16px; }
 .pcard .big { position: absolute; inset: 0; display: grid; place-items: center; font: 400 46cqw/1 var(--font-sans); }
 .pcard.face .big { inset: 19% 20%; border-radius: 6cqw; font: 800 34cqw/1 var(--font-slab); background: linear-gradient(160deg, #fff1d2, #f6dc9c); box-shadow: inset 0 0 0 1.5cqw currentColor, inset 0 0 0 3cqw #fffaf0; }
 .pcard.face .big small { display: block; font: 400 18cqw/1 var(--font-sans); }
-.pcard.sel { translate: 0 -24%; box-shadow: 0 0 0 3px #1f7a5a, 0 10px 18px #1f7a5a44; }
-.pcard.back { border: 2px solid #fff; color: transparent;
+.pcard.sel { translate: 0 -24%; box-shadow: 0 0 0 3px #f3c96a, 0 10px 18px #ffd56a55; }
+.pcard.back { border: 2px solid #f3c96a; color: transparent;
   background: radial-gradient(circle, #fff 0 7%, #f4b63f 7.5% 10%, transparent 10.5%),
     repeating-linear-gradient(45deg, transparent 0 4px, #ffffff38 4px 5px), repeating-linear-gradient(-45deg, transparent 0 4px, #ffffff38 4px 5px), linear-gradient(150deg, #d01a33, #a00d24); }
 .pcard.back::after { content: ""; position: absolute; inset: 9%; border: 1.5px solid #ffffffb0; border-radius: 6%; }
@@ -167,4 +179,6 @@ input, select { font-size: 16px; }
 .fan > .sel { translate: 0 calc(var(--k2, 0) * 0.55px - 24%); }
 .fan > * + * { margin-left: calc(var(--cw) * -0.5); }
 @media (min-width: 640px) { .fan > * + * { margin-left: calc(var(--cw) * -0.34); } }
-.plate { border-radius: 999px; background: radial-gradient(closest-side, #ffffff 0 62%, #eef3ff 63% 72%, #2c5aa0 73% 76%, #f7f9ff 77% 88%, #2c5aa0 89% 92%, #dfe7f7 93%); box-shadow: 0 8px 16px #7a3b1a44; }
+.plate { border-radius: 999px; background: radial-gradient(closest-side, #ffffff 0 62%, #eef3ff 63% 72%, #2c5aa0 73% 76%, #f7f9ff 77% 88%, #2c5aa0 89% 92%, #dfe7f7 93%); box-shadow: 0 8px 16px #0009; }
+.font-slab, .title-gold { font-variant-numeric: lining-nums; }
+.font-slab { font-weight: 800; }

@@ -69,8 +69,8 @@ export function CaNguaBoard({ v: raw, me, act, now, busy }: BoardProps) {
       {myTurn && <TurnBar start={v.turnStart} due={v.due} now={now} />}
       {me !== null && (myTurn ? (v.die === null
         ? <button className="btn btn-gold min-h-14 w-full text-lg" disabled={busy} onClick={() => act({ roll: true })}>Gieo xúc xắc</button>
-        : <p className="grid min-h-14 place-items-center rounded-xl bg-white/85 shadow-[0_2px_8px_#7a3b1a1f] text-center text-sm font-semibold">{movable.length ? `Được ${v.die}. Chạm con ngựa đang nhấp nháy để đi.` : `Được ${v.die}, không có ngựa nào đi được.`}</p>)
-        : <p className="grid min-h-14 place-items-center rounded-xl bg-white/85 shadow-[0_2px_8px_#7a3b1a1f] text-sm font-semibold">{v.over ? 'Ván đã xong' : `Chờ ${v.seats[v.turn].name}`}</p>)}
+        : <p className="grid min-h-14 place-items-center rounded-xl bg-[#2a0308e6] shadow-[inset_0_0_0_1px_#b8862f88] text-center text-sm font-semibold">{movable.length ? `Được ${v.die}. Chạm con ngựa đang nhấp nháy để đi.` : `Được ${v.die}, không có ngựa nào đi được.`}</p>)
+        : <p className="grid min-h-14 place-items-center rounded-xl bg-[#2a0308e6] shadow-[inset_0_0_0_1px_#b8862f88] text-sm font-semibold">{v.over ? 'Ván đã xong' : `Chờ ${v.seats[v.turn].name}`}</p>)}
     </div>
   )
 }

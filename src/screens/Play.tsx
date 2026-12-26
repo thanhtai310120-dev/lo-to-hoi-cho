@@ -54,7 +54,7 @@ export function Play({ view: v, actions: a }: { view: View; actions: Actions }) 
   const ticket = ({ c, i, di }: (typeof flat)[0]) => <Ticket key={c.id} card={c} index={many ? di : i} settings={v.settings} called={show.called} won={wonCards.has(c.id) && show.settled} onMark={canMark ? mark : undefined} onZoom={() => setZoom(c.id)} showStatus={!ready} />
   const deckHead = (d: View['decks'][0]) => many && <div className="mb-2 flex min-h-11 items-center justify-between gap-2"><h3 className="truncate font-slab text-lg">{d.name}</h3>
     {ready && <button className="btn btn-soft btn-sm" onClick={() => useLocal.getState().run((g) => reroll(g, d.playerId))}><RefreshCw size={15} /> Đổi vé</button>}
-    {canMark && <button className="btn btn-red btn-sm" onClick={() => a.claim(d.playerId)}>Kinh!</button>}</div>
+    {canMark && <button className="btn btn-gold btn-sm" onClick={() => a.claim(d.playerId)}>Kinh!</button>}</div>
   const watching = v.spectator && <p className="panel p-5 text-muted text-pretty">Ván này đã bắt đầu trước khi bạn vào. Bạn đang xem cùng mọi người và sẽ được chia vé ở ván sau.</p>
   // Điện thoại: vé nào cũng có đủ 60 số nên mỗi lần chỉ hiện một vé thật to, chuyển vé bằng hàng nút.
   const decks = !wide ? <div className="space-y-2">
@@ -68,7 +68,7 @@ export function Play({ view: v, actions: a }: { view: View; actions: Actions }) 
     {watching}<div className="col-span-full">{doi}</div>{flat.map((x) => <div key={x.c.id} className="mx-auto w-full" style={{ maxWidth: 'calc((100dvh - 90px) * .8)' }}>{many && (x.i === 0 ? deckHead(x.d) : <div className="mb-2 flex min-h-11 items-center font-slab text-lg text-muted">{x.name}</div>)}{ticket(x)}</div>)}
   </div>
   const claimBar = canMark && v.decks.length === 1 && (
-    <button className="btn btn-red min-h-14 w-full text-lg" onClick={() => a.claim(v.decks[0].playerId)}><Mic size={20} /> <span>Kinh! <span className="block text-sm font-semibold">Được {Math.max(0, ...v.decks[0].cards.map((c) => completedRows(c.grid, c.marks.filter((n) => show.called.includes(n))).length))} trên {rowsNeeded(v.settings)} hàng cần có</span></span></button>
+    <button className="btn btn-gold min-h-14 w-full text-lg" onClick={() => a.claim(v.decks[0].playerId)}><Mic size={20} /> <span>Kinh! <span className="block text-sm font-semibold">Được {Math.max(0, ...v.decks[0].cards.map((c) => completedRows(c.grid, c.marks.filter((n) => show.called.includes(n))).length))} trên {rowsNeeded(v.settings)} hàng cần có</span></span></button>
   )
   const controls = <Controls v={v} a={a} show={show} onEnd={() => setSheet('end')} claimLeft={claimLeft} compact={!big} claim={!wide && !lying && canMark && !many ? () => a.claim(v.decks[0].playerId) : undefined} />
   const board = <Board show={show} />
@@ -113,9 +113,9 @@ export function Play({ view: v, actions: a }: { view: View; actions: Actions }) 
       {sheet === 'people' && <Modal title="Người chơi" onClose={() => setSheet(null)}><div className="pt-3"><People v={v} show={show} bare /></div></Modal>}
       {sheet === 'leave' && <Modal title="Rời ván đang chơi?" onClose={() => setSheet(null)}>
         <p className="py-4 text-pretty">{v.mode === 'online' ? 'Bạn sẽ rời phòng. Muốn quay lại ván này, vào lại bằng mã phòng là có lại vé cũ.' : 'Ván sẽ tạm dừng và được giữ lại. Nhấn “Chơi tiếp ván dở” ở trang chủ để quay lại.'}</p>
-        <div className="flex gap-3"><button className="btn btn-soft flex-1" onClick={() => setSheet(null)}>Ở lại</button><button className="btn btn-red flex-1" onClick={() => { if (v.mode !== 'online' && v.status === 'playing') a.pause(); hush(); a.home() }}>Rời ván</button></div></Modal>}
+        <div className="flex gap-3"><button className="btn btn-soft flex-1" onClick={() => setSheet(null)}>Ở lại</button><button className="btn btn-gold flex-1" onClick={() => { if (v.mode !== 'online' && v.status === 'playing') a.pause(); hush(); a.home() }}>Rời ván</button></div></Modal>}
       {sheet === 'end' && <Modal title="Kết thúc ván?" onClose={() => setSheet(null)}><p className="py-4">Ván dừng ngay, không gọi thêm số nào nữa.</p>
-        <div className="flex gap-3"><button className="btn btn-soft flex-1" onClick={() => setSheet(null)}>Chơi tiếp</button><button className="btn btn-red flex-1" onClick={() => { a.end(); setSheet(null) }}>Kết thúc ván</button></div></Modal>}
+        <div className="flex gap-3"><button className="btn btn-soft flex-1" onClick={() => setSheet(null)}>Chơi tiếp</button><button className="btn btn-gold flex-1" onClick={() => { a.end(); setSheet(null) }}>Kết thúc ván</button></div></Modal>}
       {zoomCard && <ZoomCard onClose={() => setZoom(null)}><Ticket card={zoomCard.c} index={v.decks.length > 1 ? v.decks.indexOf(zoomCard.d) : zoomCard.i} settings={v.settings} called={show.called} won={wonCards.has(zoomCard.c.id) && show.settled} onMark={canMark ? mark : undefined} label={`${many ? `${zoomCard.d.name}, vé` : 'Vé'} ${zoomCard.c.no}. Số vừa gọi: ${show.called.at(-1) ?? 'chưa có'}`} showStatus={!ready} /></ZoomCard>}
       {show.reveal && resultOpen && <Result v={v} a={a} onClose={() => setResultOpen(false)} />}
       {show.reveal && !resultOpen && <div className="fixed inset-x-0 bottom-4 z-30 flex justify-center gap-3 px-4"><button className="btn btn-gold" onClick={() => setResultOpen(true)}><Trophy size={18} /> Xem kết quả</button></div>}
@@ -204,10 +204,10 @@ function Controls({ v, a, show, onEnd, claimLeft, compact, claim }: { v: View; a
   return (
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Điều khiển ván chơi">
       {(v.status === 'ready' || v.status === 'waiting') && v.mode !== 'online' && <button className="btn btn-gold min-h-14 grow px-8 text-lg" onClick={a.start}><PlayIcon size={20} fill="currentColor" /> Bắt đầu</button>}
-      {claim && !(v.canControl && v.settings.mcMode === 'host' && v.status === 'playing') && <button className="btn btn-red min-h-12 grow" onClick={claim}><Mic size={18} /> Kinh!</button>}
+      {claim && !(v.canControl && v.settings.mcMode === 'host' && v.status === 'playing') && <button className="btn btn-gold min-h-12 grow" onClick={claim}><Mic size={18} /> Kinh!</button>}
       {v.canControl && act && <>
         {v.status === 'playing' && v.settings.mcMode === 'host' && <button className={`${b} btn-gold grow ${compact ? 'px-2' : ''}`} disabled={show.spinning || !!v.claimUntil || (v.called.length > 0 && show.called.length < v.called.length)} onClick={() => { hush(); a.draw() }}><span>Gọi số<span className={claim ? 'sr-only' : ''}> tiếp theo</span></span></button>}
-        {claim && v.status === 'playing' && v.settings.mcMode === 'host' && <button className="btn btn-red btn-sm grow px-2" onClick={claim}>Kinh!</button>}
+        {claim && v.status === 'playing' && v.settings.mcMode === 'host' && <button className="btn btn-gold btn-sm grow px-2" onClick={claim}>Kinh!</button>}
         {v.status === 'playing' ? <button className={`${b} btn-soft`} onClick={a.pause}><Pause size={17} /><span className={compact ? 'sr-only' : ''}>Tạm dừng</span></button> : <button className={`${b} btn-gold`} onClick={a.resume}><PlayIcon size={17} fill="currentColor" /> Tiếp tục</button>}
       </>}
       {again}
@@ -242,7 +242,7 @@ const People = ({ v, show, bare }: { v: View; show: Show; bare?: boolean }) => {
 function ZoomCard({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
   const tall = useMedia('(orientation: portrait) and (max-width: 700px)')
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#0b0524f2] py-3" role="dialog" aria-modal aria-label="Vé phóng to" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#140103f2] py-3" role="dialog" aria-modal aria-label="Vé phóng to" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className={tall ? 'zoom-tall' : ''} style={{ width: tall ? '97vw' : 'min(94vw, max(330px, (100dvh - 90px) * .8))' }}>{children}</div>
       <button className="btn btn-gold btn-sm sticky bottom-2 mt-2" onClick={onClose}>Thu nhỏ</button>
     </div>
@@ -253,7 +253,7 @@ function Result({ v, a, onClose }: { v: View; a: Actions; onClose: () => void })
   const names = [...new Set(v.winners.map((w) => w.name))], [detail, setDetail] = useState(false)
   const own = v.winners.some((w) => v.decks.some((d) => d.playerId === w.playerId)) && v.mode !== 'local'
   return (
-    <motion.div className="fixed inset-0 z-40 overflow-y-auto bg-[#0b0524e6]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="dialog" aria-modal aria-label="Kết quả ván chơi">
+    <motion.div className="fixed inset-0 z-40 overflow-y-auto bg-[#140103e6]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="dialog" aria-modal aria-label="Kết quả ván chơi">
       <div className={`mx-auto flex min-h-full flex-col justify-center gap-5 px-4 py-8 text-paper ${names.length ? `lg:grid lg:content-center lg:items-start lg:gap-x-8 ${v.winners.length > 1 ? 'max-w-3xl lg:max-w-6xl lg:grid-cols-[380px_1fr]' : 'max-w-3xl lg:max-w-5xl lg:grid-cols-2'}` : 'max-w-xl'}`}>
         {names.length ? <>
           <motion.div className="relative rounded-2xl bg-linear-to-b from-[#e8263a] to-[#b00d20] px-6 py-8 text-center" initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 15 }}>

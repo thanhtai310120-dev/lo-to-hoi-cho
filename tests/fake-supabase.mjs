@@ -24,16 +24,30 @@ const db = new pg.Client(DB); await db.connect()
 await db.query(`create or replace function public._notify() returns trigger language plpgsql as $$ begin perform pg_notify('rooms', json_build_object('id', new.id, 'version', new.version)::text); return new; end $$;
   drop trigger if exists _n on public.rooms; create trigger _n after update on public.rooms for each row execute function public._notify();
   drop trigger if exists _n on public.game_tables; create trigger _n after update on public.game_tables for each row execute function public._notify(); listen rooms`)
-const stats = { rpc: {}, pushes: 0 }, subs = new Set(); let realtime = true
+const accounts = new Map(); const stats = { rpc: {}, pushes: 0 }, subs = new Set(); let realtime = true
 
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' }
 const server = http.createServer(async (q, r) => {
   if (q.method === 'OPTIONS') return r.writeHead(204, cors).end()
   const json = (o, s = 200) => r.writeHead(s, { ...cors, 'content-type': 'application/json' }).end(JSON.stringify(o))
   if (q.url.startsWith('/auth/v1/')) {
-    const id = (await db.query('insert into auth.users default values returning id')).rows[0].id, exp = Math.floor(Date.now() / 1000) + 3600
-    const user = { id, aud: 'authenticated', role: 'authenticated', is_anonymous: true, app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() }
-    return json({ access_token: jwt({ sub: id, role: 'authenticated', aud: 'authenticated', exp }), token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'x', user })
+    let body = ''; for await (const c of q) body += c
+    const b = body ? JSON.parse(body) : {}, exp = Math.floor(Date.now() / 1000) + 3600
+    if (q.url.startsWith('/auth/v1/logout')) return r.writeHead(204, cors).end()
+    let id, anon = true
+    if (b.email) {
+      anon = false
+      const known = accounts.get(b.email)
+      if (q.url.startsWith('/auth/v1/signup')) {
+        if (known) return json({ code: 422, error_code: 'user_already_exists', msg: 'User already registered' }, 422)
+        id = (await db.query('insert into auth.users default values returning id')).rows[0].id; accounts.set(b.email, { id, password: b.password })
+      } else {
+        if (!known || known.password !== b.password) return json({ error: 'invalid_grant', error_code: 'invalid_credentials', error_description: 'Invalid login credentials' }, 400)
+        id = known.id
+      }
+    } else id = (await db.query('insert into auth.users default values returning id')).rows[0].id
+    const user = { id, aud: 'authenticated', role: 'authenticated', email: b.email, is_anonymous: anon, app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() }
+    return json({ access_token: jwt({ sub: id, role: 'authenticated', aud: 'authenticated', is_anonymous: anon, exp }), token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'x', user })
   }
   if (q.url === '/functions/v1/games') {
     const tok = (q.headers.authorization ?? '').split(' ')[1] ?? '', sub = JSON.parse(Buffer.from(tok.split('.')[1] ?? 'e30', 'base64url').toString() || '{}').sub

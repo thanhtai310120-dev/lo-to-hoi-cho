@@ -52,29 +52,29 @@ export function BauCuaBoard({ v: raw, me, act, now, busy, humans, setMe, local }
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-2 text-ink">
       <div className="seat-row" aria-label="Người chơi">
         {others.map(({ s, i }) => <SeatTag key={s.id} name={s.name} bot={s.bot} delta={v.over ? v.delta[i] : null}>
-          {i === v.cai ? <Pill tone="gold">Làm cái</Pill> : !v.over && <span className={`font-bold ${betting && v.ready[i] ? 'text-[#1f7a5a]' : 'text-muted'}`}>{staked(v.bets[i]) ? `${staked(v.bets[i]).toLocaleString('vi-VN')} xu` : 'chưa đặt'}{betting && v.ready[i] ? ' ✓' : ''}</span>}
+          {i === v.cai ? <Pill tone="gold">Làm cái</Pill> : !v.over && <span className={`font-bold ${betting && v.ready[i] ? 'text-[#7ee2a8]' : 'text-muted'}`}>{staked(v.bets[i]) ? `${staked(v.bets[i]).toLocaleString('vi-VN')} xu` : 'chưa đặt'}{betting && v.ready[i] ? ' ✓' : ''}</span>}
         </SeatTag>)}
       </div>
       <section className="felt rounded-[26px] px-3 pt-4 pb-3" aria-label="Bàn bầu cua">
-        <p className="mb-1 text-center text-sm font-extrabold text-[#8a0b20]">{v.cai < 0 ? 'Máy làm cái' : iAmCai ? 'Bạn làm cái: ăn hoặc đền cho mọi nhà con' : `${v.seats[v.cai].name} làm cái`}</p>
+        <p className="mb-1 text-center text-sm font-extrabold text-[#f7d36b]">{v.cai < 0 ? 'Máy làm cái' : iAmCai ? 'Bạn làm cái: ăn hoặc đền cho mọi nhà con' : `${v.seats[v.cai].name} làm cái`}</p>
         <div className="flex flex-col items-center gap-1.5" aria-live="polite">
           {v.over && v.dice && <p className="rounded-lg bg-[#c8102e] px-4 py-1 font-slab text-lg leading-tight text-white shadow-[0_4px_10px_#8a0b2055]">Ra {v.dice.map((d) => SYMBOLS[d]).join(' · ')}</p>}
           <div className={`plate flex min-h-24 min-w-60 items-center justify-center gap-2 px-10 py-4 ${rolling ? 'shake' : ''}`}>
             {v.dice ? v.dice.map((d, i) => <span key={i} className={`grid size-14 place-items-center rounded-xl bg-white shadow ${shown ? 'pop' : ''}`} style={{ animationDelay: `${i * 120}ms` }}><Mascot k={d} className="size-12" /><span className="sr-only">{SYMBOLS[d]}</span></span>)
               : <span className="grid size-[68px] place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#e8eefc_55%,#9fb3d9)] text-center font-slab text-sm leading-tight text-[#1f3f7a] shadow-[0_6px_12px_#0004]">{rolling ? 'Đang lắc…' : 'Bát úp'}</span>}
           </div>
-          {betting && v.due && <div className="flex w-full max-w-xs items-center gap-2 text-xs font-bold text-[#5b3a1f]"><div className="flex-1"><TurnBar start={v.phaseStart} due={v.due} now={now} /></div>{Math.max(0, Math.ceil(((v.due ?? now) - now) / 1000))} giây</div>}
-          {!betting && !v.over && <p className="text-xs font-bold text-[#5b3a1f]">{v.log.at(-1)}</p>}
+          {betting && v.due && <div className="flex w-full max-w-xs items-center gap-2 text-xs font-bold text-[#f0d2b4]"><div className="flex-1"><TurnBar start={v.phaseStart} due={v.due} now={now} /></div>{Math.max(0, Math.ceil(((v.due ?? now) - now) / 1000))} giây</div>}
+          {!betting && !v.over && <p className="text-xs font-bold text-[#f0d2b4]">{v.log.at(-1)}</p>}
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {SYMBOLS.map((name, k) => {
             const win = hits && hits[k] > 0
             return (
               <button key={k} disabled={!canBet || busy} onClick={() => act({ bet: k, amt: chip })} aria-label={`Đặt ${chip} xu vào ${name}`}
-                className={`relative flex aspect-[1/0.9] flex-col items-center justify-center rounded-[18px] bg-white text-ink shadow-[0_3px_0_#e9d6b4,0_6px_12px_#7a3b1a22] transition disabled:cursor-default ${win ? 'glow' : hits ? 'opacity-50' : ''} ${canBet ? 'active:scale-95' : ''}`}>
+                className={`relative flex aspect-[1/0.9] flex-col items-center justify-center rounded-[18px] bg-[linear-gradient(#fffaf0,#f4e3c3)] text-[#3a0610] shadow-[inset_0_-3px_0_#d9bf8c,0_4px_8px_#0006] transition disabled:cursor-default ${win ? 'glow' : hits ? 'opacity-50' : ''} ${canBet ? 'active:scale-95' : ''}`}>
                 <Mascot k={k} className="size-[56%]" />
                 <span className="font-slab text-base leading-none">{name}{win && hits![k] > 1 ? ` ×${hits![k]}` : ''}</span>
-                {win && <span className="absolute left-2 top-1.5 text-[11px] font-extrabold text-[#1f7a5a]">Ra ×{hits![k]}</span>}
+                {win && <span className="absolute left-2 top-1.5 text-[11px] font-extrabold text-[#7ee2a8]">Ra ×{hits![k]}</span>}
                 {!win && totals[k] > 0 && <span className="absolute left-2 top-1.5 text-[10px] font-bold text-muted">Bàn {totals[k].toLocaleString('vi-VN')}</span>}
                 {mine && mine[k] > 0 && <span className="pop absolute -right-1 -top-1.5 rounded-full bg-[#c8102e] px-2 py-0.5 text-xs font-extrabold text-white shadow-[0_0_0_2px_#fff,0_3px_6px_#0003]">{mine[k].toLocaleString('vi-VN')}</span>}
               </button>)
@@ -84,12 +84,12 @@ export function BauCuaBoard({ v: raw, me, act, now, busy, humans, setMe, local }
       {me !== null && <div className="mt-auto space-y-2">
         {local && betting && <SeatSwitch humans={humans} me={me} names={v.seats.map((x) => x.name)} setMe={setMe} done={(i) => v.ready[i]} />}
         {!iAmCai && !v.over && <div className="flex items-center gap-2">
-          {CHIPS.map((c) => <button key={c} onClick={() => { setChip(c); setCustom('') }} aria-pressed={chip === c && !custom} className={`grid size-12 place-items-center rounded-full border-[3px] border-dashed text-sm font-extrabold shadow-[0_2px_6px_#7a3b1a22] ${chip === c && !custom ? 'border-white bg-[#c8102e] text-white' : 'border-[#c8102e88] bg-white text-[#c8102e]'}`}>{c}</button>)}
+          {CHIPS.map((c) => <button key={c} onClick={() => { setChip(c); setCustom('') }} aria-pressed={chip === c && !custom} className={`grid size-12 place-items-center rounded-full border-[3px] border-dashed text-sm font-extrabold shadow-[0_2px_6px_#7a3b1a22] ${chip === c && !custom ? 'border-white bg-[#c8102e] text-white' : 'border-[#c8102e88] bg-white text-[#f7d36b]'}`}>{c}</button>)}
           <input inputMode="numeric" aria-label="Mệnh giá tự gõ" placeholder="Số khác" value={custom} onChange={(e) => { const t = e.target.value.replace(/[^0-9]/g, '').slice(0, 7); setCustom(t); if (Number(t) > 0) setChip(Number(t)) }}
             className={`h-12 min-w-0 flex-1 rounded-full border-2 border-dashed px-3 text-center text-sm font-extrabold outline-none ${custom ? 'border-white bg-[#c8102e] text-white' : 'border-[#c8102e66] bg-white text-ink placeholder:text-muted'}`} />
           <button className="icon-btn shrink-0" disabled={!canBet || !mine || !staked(mine)} onClick={() => act({ clear: true })} aria-label="Bỏ hết cược"><RotateCcw size={18} /></button>
         </div>}
-        {iAmCai ? <p className="grid min-h-12 place-items-center rounded-xl bg-white/85 shadow-[0_2px_8px_#7a3b1a1f] text-center text-sm font-semibold">{v.over ? (v.delta[me] > 0 ? `Bạn làm cái ăn ${v.delta[me].toLocaleString('vi-VN')} xu!` : v.delta[me] < 0 ? `Bạn làm cái đền ${(-v.delta[me]).toLocaleString('vi-VN')} xu` : 'Huề vốn') : 'Bạn làm cái, chờ nhà con đặt cược rồi mở đĩa'}</p> : <button className="btn btn-gold w-full" disabled={!canBet || busy} onClick={() => act({ ready: true })}>
+        {iAmCai ? <p className="grid min-h-12 place-items-center rounded-xl bg-[#2a0308e6] shadow-[inset_0_0_0_1px_#b8862f88] text-center text-sm font-semibold">{v.over ? (v.delta[me] > 0 ? `Bạn làm cái ăn ${v.delta[me].toLocaleString('vi-VN')} xu!` : v.delta[me] < 0 ? `Bạn làm cái đền ${(-v.delta[me]).toLocaleString('vi-VN')} xu` : 'Huề vốn') : 'Bạn làm cái, chờ nhà con đặt cược rồi mở đĩa'}</p> : <button className="btn btn-gold w-full" disabled={!canBet || busy} onClick={() => act({ ready: true })}>
           {v.over ? (v.delta[me] > 0 ? `Bạn ăn ${v.delta[me]} xu!` : v.delta[me] < 0 ? `Bạn mất ${-v.delta[me]} xu` : 'Ván sau sắp bắt đầu') : rolling ? 'Đang lắc…' : v.ready[me] ? 'Đã chốt, chờ mở' : mine && staked(mine) ? `Chốt ${staked(mine)} xu` : 'Không cược ván này'}
         </button>}
       </div>}

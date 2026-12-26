@@ -43,7 +43,7 @@ export function OAnQuanBoard({ v: raw, me, act, now, busy, local }: BoardProps) 
   const tag = (seat: number) => (
     <div className={`seat !rounded-2xl justify-between gap-2 !py-2 !pl-3 ${v.turn === seat && !v.over ? 'active' : ''}`}>
       <span className="flex items-center gap-1 truncate font-extrabold">{v.seats[seat].bot && <Bot size={15} />}{v.seats[seat].name}{seat === me && ' (bạn)'}</span>
-      <span className="font-slab text-lg tabular-nums text-[var(--red)]">{v.points[seat]} điểm</span>
+      <span className="font-slab text-lg tabular-nums text-[#f7d36b]">{v.points[seat]} điểm</span>
     </div>)
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 text-ink">
@@ -54,11 +54,11 @@ export function OAnQuanBoard({ v: raw, me, act, now, busy, local }: BoardProps) 
       <p className="text-center text-xs opacity-85" aria-live="polite">{v.log.at(-1)}</p>
       {tag(pov)}
       {myTurn && <TurnBar start={v.turnStart} due={v.due} now={now} />}
-      {me !== null && (myTurn ? (pick === null ? <p className="grid min-h-12 place-items-center rounded-xl bg-white/85 shadow-[0_2px_8px_#7a3b1a1f] text-center text-sm font-semibold">{`Chạm một ô dân của ${v.seats[me].name} (${me === pov ? 'hàng dưới' : 'hàng trên'}) để bốc sỏi`}</p>
+      {me !== null && (myTurn ? (pick === null ? <p className="grid min-h-12 place-items-center rounded-xl bg-[#2a0308e6] shadow-[inset_0_0_0_1px_#b8862f88] text-center text-sm font-semibold">{`Chạm một ô dân của ${v.seats[me].name} (${me === pov ? 'hàng dưới' : 'hàng trên'}) để bốc sỏi`}</p>
         : <div className="flex gap-2">
           <button className="btn btn-gold flex-1" disabled={busy} onClick={() => act({ cell: pick, dir: -flip })}><ArrowLeft size={18} /> Rải sang trái</button>
           <button className="btn btn-gold flex-1" disabled={busy} onClick={() => act({ cell: pick, dir: flip })}>Rải sang phải <ArrowRight size={18} /></button>
-        </div>) : <p className="grid min-h-12 place-items-center rounded-xl bg-white/85 shadow-[0_2px_8px_#7a3b1a1f] text-sm font-semibold">{v.over ? 'Ván đã xong' : `Chờ ${v.seats[v.turn].name} đi`}</p>)}
+        </div>) : <p className="grid min-h-12 place-items-center rounded-xl bg-[#2a0308e6] shadow-[inset_0_0_0_1px_#b8862f88] text-sm font-semibold">{v.over ? 'Ván đã xong' : `Chờ ${v.seats[v.turn].name} đi`}</p>)}
     </div>
   )
 }

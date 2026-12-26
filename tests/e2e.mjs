@@ -135,5 +135,29 @@ await section('audio', async () => {
   // Mất tệp giọng: rơi về phụ đề, ván vẫn chạy
   const d = await browser.newContext(); await d.addInitScript((x) => localStorage.setItem('loto-prefs-v2', JSON.stringify({ version: 0, state: x })), g({ drawSpeed: 'fast' })); const e = await d.newPage(); await e.route('**/voice/**', (r) => r.abort()); await e.goto(BASE + '#solo'); await e.click('text=Nhận vé'); await e.click('button:has-text("Bắt đầu")'); await e.waitForFunction(() => JSON.parse(localStorage.getItem('loto-game-v2')).state.game.called.length >= 3, null, { timeout: 30000 }); ok(true, 'mất tệp giọng: ván vẫn chạy với phụ đề'); await d.close()
 })
+await section('account', async () => {
+  const name = `Tài ${Date.now() % 100000}`
+  const p = await open(390, 844, { name: 'Khách', muteAll: true }, '#account')
+  await p.click('role=tab[name="Đăng ký"]')
+  await p.fill('input[autocomplete="username"]', name); await p.fill('input[autocomplete="new-password"] >> nth=0', 'matkhau1'); await p.fill('input[autocomplete="new-password"] >> nth=1', 'khac123')
+  await p.click('button:has-text("Tạo tài khoản")'); ok(await p.isVisible('text=chưa giống nhau'), 'báo hai mật khẩu khác nhau')
+  await p.fill('input[autocomplete="new-password"] >> nth=1', 'matkhau1'); await p.click('button:has-text("Tạo tài khoản")')
+  await p.waitForSelector('text=Trò Chơi', { timeout: 10000 }); ok(await p.isVisible(`text=${name}`), 'đăng ký xong, trang chủ hiện tên tài khoản')
+  const row = (await db.query('select username, xu from public.profiles where username = $1', [name.toLowerCase()])).rows[0]
+  ok(row && Number(row.xu) === 1000, 'hồ sơ có tên đăng nhập và ví 1.000 xu, không có email hay số điện thoại')
+  await p.evaluate(() => { const v = JSON.parse(localStorage.getItem('tet-wallet')); localStorage.setItem('tet-wallet', JSON.stringify({ xu: 1234 })); window.dispatchEvent(new StorageEvent('storage', { key: 'tet-wallet' })); return v })
+  await p.waitForTimeout(1500); ok((await db.query('select xu from public.profiles where username = $1', [name.toLowerCase()])).rows[0].xu == 1234, 'ví thay đổi được lưu lên tài khoản')
+  await p.goto(BASE + '#account'); await p.click('button:has-text("Đăng xuất")'); await p.waitForSelector('text=Khách', { timeout: 8000 }); ok(true, 'đăng xuất về làm khách')
+  // Máy khác: sai mật khẩu bị từ chối, đúng thì vào được và lấy lại ví.
+  const q = await open(390, 844, { name: 'Ai đó', muteAll: true }, '#account')
+  await q.fill('input[autocomplete="username"]', name.toUpperCase()); await q.fill('input[autocomplete="current-password"]', 'saimatkhau'); await q.press('input[autocomplete="current-password"]', 'Enter')
+  await q.waitForSelector('text=Sai tên đăng nhập hoặc mật khẩu', { timeout: 8000 }); ok(true, 'sai mật khẩu thì báo lỗi')
+  await q.fill('input[autocomplete="current-password"]', 'matkhau1'); await q.press('input[autocomplete="current-password"]', 'Enter')
+  await q.waitForSelector('text=Trò Chơi', { timeout: 10000 }); ok(await q.isVisible('text=1.234'), 'đăng nhập ở máy khác, ví còn 1.234 xu')
+  const r = await open(390, 844, { muteAll: true }, '#account'); await r.click('role=tab[name="Đăng ký"]')
+  await r.fill('input[autocomplete="username"]', name); await r.fill('input[autocomplete="new-password"] >> nth=0', 'matkhau2'); await r.fill('input[autocomplete="new-password"] >> nth=1', 'matkhau2'); await r.click('button:has-text("Tạo tài khoản")')
+  await r.waitForSelector('text=đã có người dùng', { timeout: 8000 }); ok(true, 'tên đã có người dùng thì không đăng ký trùng')
+  for (const x of [p, q, r]) await x.context().close()
+})
 ok(!errors.length, `không có lỗi JavaScript ${[...new Set(errors)].slice(0, 5).join(' | ')}`)
 console.log(`\n${pass} đạt, ${fail} lỗi`); await browser.close(); await db.end(); process.exit(fail ? 1 : 0)

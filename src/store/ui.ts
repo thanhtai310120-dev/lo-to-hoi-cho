@@ -2,12 +2,12 @@ import { create } from 'zustand'
 
 export type Route =
   | { page: 'home' } | { page: 'modes' } | { page: 'solo' } | { page: 'local' } | { page: 'create' }
-  | { page: 'join'; code?: string } | { page: 'room' } | { page: 'g'; game: string } | { page: 'gplay' } | { page: 'table' } | { page: 'play' } | { page: 'guide' } | { page: 'about' } | { page: 'history' }
+  | { page: 'join'; code?: string } | { page: 'room' } | { page: 'g'; game: string } | { page: 'gplay' } | { page: 'table' } | { page: 'play' } | { page: 'guide' } | { page: 'about' } | { page: 'history' } | { page: 'account' }
 
 const parse = (): Route => {
   // Dạng #trang hoặc #join-SEN-0482: chỉ dùng chữ, số và gạch nối để link chép đi đâu cũng mở đúng.
   const [, page, arg] = /^#\/?([a-z]*)[-/]?(.*)$/i.exec(location.hash) ?? []
-  const pages = ['modes', 'solo', 'local', 'create', 'room', 'play', 'guide', 'about', 'history']
+  const pages = ['modes', 'solo', 'local', 'create', 'room', 'play', 'guide', 'about', 'history', 'account']
   if (page === 'join') return { page, code: arg ? decodeURIComponent(arg).toUpperCase() : undefined }
   if (page === 'g' && arg) return { page, game: arg }
   if (page === 'gplay' || page === 'table') return { page }

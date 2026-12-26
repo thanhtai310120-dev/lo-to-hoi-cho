@@ -30,17 +30,27 @@ const MESSAGES: Record<string, string> = {
   HOST_GONE: 'Chủ bàn đã đóng bàn.', NO_HOST: 'Không tìm thấy bàn, hoặc chủ bàn đang mất kết nối. Kiểm tra lại mã bàn.',
   NEED_DOI: 'Bạn chưa hò "Đợi" nên chưa được kinh. Luật phòng: còn thiếu một số là phải bấm Hò: Đợi trước, ra số đó rồi mới được kinh.',
   TET_SOON: 'Bàn online cho trò Tết đang được lắp trên máy chủ, mở trong ít hôm nữa. Bây giờ bạn chơi với máy hoặc chơi chung một máy nhé.',
+  USERNAME_TAKEN: 'Tên đăng nhập này đã có người dùng. Chọn tên khác nhé.', BAD_USERNAME: 'Tên đăng nhập cần từ 3 đến 20 ký tự.',
+  BAD_LOGIN: 'Sai tên đăng nhập hoặc mật khẩu.', SHORT_PASSWORD: 'Mật khẩu cần ít nhất 6 ký tự.', PASSWORD_MISMATCH: 'Hai lần nhập mật khẩu chưa giống nhau.',
+  CONFIRM_ON: 'Máy chủ đang bắt xác nhận email nên chưa tạo được tài khoản. Chủ web cần tắt "Confirm email" trong Supabase.',
+  NO_PROFILE: 'Chưa tìm thấy tài khoản này.', BAD_NAME: 'Tên hiển thị cần từ 1 đến 24 ký tự.',
   NOT_CONFIGURED: 'Bản này chưa nối máy chủ online.', NETWORK: 'Mất kết nối tới máy chủ. Kiểm tra mạng rồi thử lại.',
 }
 export class OnlineError extends Error { code: string; constructor(code: string) { super(MESSAGES[code] ?? `Máy chủ báo lỗi: ${code}`); this.code = code } }
 export const errorText = (code: string) => MESSAGES[code] ?? code
 
-let client: Promise<SupabaseClient> | null = null
-export function connect(): Promise<SupabaseClient> {
+let base: Promise<SupabaseClient> | null = null
+/** Client chưa đăng nhập gì cả (dùng cho đăng ký, đăng nhập tài khoản). */
+export function rawClient(): Promise<SupabaseClient> {
   if (!onlineConfigured) return Promise.reject(new OnlineError('NOT_CONFIGURED'))
+  base ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(url!, key!, { auth: { storageKey: 'loto-auth' } }))
+  return base
+}
+let client: Promise<SupabaseClient> | null = null
+/** Client đã có phiên: tài khoản nếu đã đăng nhập, không thì khách ẩn danh. */
+export function connect(): Promise<SupabaseClient> {
   client ??= (async () => {
-    const { createClient } = await import('@supabase/supabase-js')
-    const c = createClient(url!, key!, { auth: { storageKey: 'loto-auth' } })
+    const c = await rawClient()
     const { data } = await c.auth.getSession()
     if (!data.session) {
       const { error } = await c.auth.signInAnonymously()
@@ -51,6 +61,8 @@ export function connect(): Promise<SupabaseClient> {
   client.catch(() => { client = null })
   return client
 }
+/** Sau khi đổi tài khoản: lần gọi sau sẽ kiểm tra lại phiên. */
+export const resetSession = () => { client = null }
 
 export async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const c = await connect()

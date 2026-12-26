@@ -17,7 +17,7 @@ export const fmtXu = (n: number) => `${n > 0 ? '+' : ''}${n.toLocaleString('vi-V
 export const TurnBar = ({ start, due, now }: { start: number; due: number | null; now: number }) => {
   if (!due) return null
   const p = Math.max(0, Math.min(1, (due - now) / Math.max(1, due - start)))
-  return <span className="block h-1.5 overflow-hidden rounded-full bg-[#00000014]"><span className="block h-full rounded-full bg-[#1f7a5a] transition-[width] duration-200" style={{ width: `${p * 100}%` }} /></span>
+  return <span className="block h-1.5 overflow-hidden rounded-full bg-[#00000055]"><span className="block h-full rounded-full bg-[#f3c96a] transition-[width] duration-200" style={{ width: `${p * 100}%` }} /></span>
 }
 
 interface ShellProps {
@@ -49,11 +49,11 @@ export function GameShell({ title, sub, v, me, now, children, onLeave, onNext, a
         const head = me === null ? `Ván ${v.hand} đã xong` : d > 0 ? `Bạn ăn ${d.toLocaleString('vi-VN')} xu` : d < 0 ? `Bạn mất ${(-d).toLocaleString('vi-VN')} xu` : 'Hòa, không mất xu'
         return (
           <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 p-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
-            <section className="enter pointer-events-auto mx-auto max-w-md rounded-[22px] bg-white p-3.5 shadow-[0_-2px_0_#e9d6b4,0_10px_28px_#7a3b1a40]" aria-label={`Kết quả ván ${v.hand}`} aria-live="polite">
+            <section className="enter pointer-events-auto mx-auto max-w-md rounded-[22px] bg-[linear-gradient(#7d1222,#4e0912)] p-3.5 shadow-[0_0_0_1.5px_#f3c96a,0_0_0_3.5px_#2a0308,0_0_0_4.5px_#b8862f,0_10px_28px_#000c]" aria-label={`Kết quả ván ${v.hand}`} aria-live="polite">
               <div className="flex items-center gap-3">
-                <span className={`grid size-12 shrink-0 place-items-center rounded-2xl font-slab text-2xl ${tone === 'win' ? 'bg-[#e3f4ec] text-[#1f7a5a]' : tone === 'lose' ? 'bg-[#fde8e8] text-[#c8102e]' : 'bg-panel2 text-muted'}`} aria-hidden>{tone === 'win' ? '+' : tone === 'lose' ? '−' : '='}</span>
+                <span className={`grid size-12 shrink-0 place-items-center rounded-2xl font-slab text-2xl ${tone === 'win' ? 'bg-[#1f7a5a] text-white' : tone === 'lose' ? 'bg-[#c8102e] text-white' : 'bg-panel2 text-muted'}`} aria-hidden>{tone === 'win' ? '+' : tone === 'lose' ? '−' : '='}</span>
                 <div className="min-w-0 flex-1">
-                  <p className={`font-slab text-2xl leading-tight ${tone === 'win' ? 'text-[#1f7a5a]' : tone === 'lose' ? 'text-[#c8102e]' : ''}`}>{head}</p>
+                  <p className={`font-slab text-2xl leading-tight ${tone === 'win' ? 'text-[#7ee2a8]' : tone === 'lose' ? 'text-[#ff8a96]' : ''}`}>{head}</p>
                   <p className="truncate text-xs font-semibold text-muted">Ván {v.hand} · {v.log.at(-1)}</p>
                 </div>
                 <button className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-panel2" onClick={() => setHide(true)} aria-label="Ẩn kết quả, xem bàn"><X size={18} /></button>
@@ -62,7 +62,7 @@ export function GameShell({ title, sub, v, me, now, children, onLeave, onNext, a
                 <ul className="mt-2 max-h-[34dvh] divide-y divide-line overflow-y-auto">{rank.map(({ s, i, d: x, c }) => (
                   <li key={s.id} className={`flex min-h-10 items-center gap-2 ${i === me ? 'font-extrabold' : ''}`}>
                     {s.bot && <Bot size={15} className="text-muted" />}<span className="flex-1 truncate">{s.name}{i === me && ' (bạn)'}</span>
-                    <span className={`tabular-nums font-bold ${x > 0 ? 'text-[#1f7a5a]' : x < 0 ? 'text-fest' : 'text-muted'}`}>{fmtXu(x)}</span><span className="w-20 text-right text-sm tabular-nums text-muted">{c.toLocaleString('vi-VN')} xu</span>
+                    <span className={`tabular-nums font-bold ${x > 0 ? 'text-[#7ee2a8]' : x < 0 ? 'text-[#ff8a96]' : 'text-muted'}`}>{fmtXu(x)}</span><span className="w-20 text-right text-sm tabular-nums text-muted">{c.toLocaleString('vi-VN')} xu</span>
                   </li>))}</ul>
                 {between && <div className="mt-2 border-t border-line pt-2">{between}</div>}
               </>}

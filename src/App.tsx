@@ -7,6 +7,9 @@ import { onlineConfigured } from './online/backend'
 import { savedRoom, useOnline } from './online/store'
 import { Lobby } from './screens/Lobby'
 import { About, CreateRoom, Guide, HistoryPage, Home, JoinRoom, LocalSetup, Modes, SoloSetup } from './screens/Menu'
+import { AccountPage } from './screens/Account'
+import { Drum } from './components/art'
+import { restoreAccount } from './online/account'
 import { Play } from './screens/Play'
 import { GameSetup, LocalGame, OnlineTable } from './games/ui/Pages'
 import { SettingsModal } from './screens/SettingsModal'
@@ -39,12 +42,13 @@ export function App() {
     return () => { un(); document.removeEventListener('visibilitychange', sync); for (const e of ['pointerdown', 'keydown', 'touchend']) removeEventListener(e, f) }
   }, [])
   useEffect(() => { if (route.page !== 'home') preloadVoice() }, [route.page])
+  useEffect(() => { void restoreAccount() }, [])
   return (
     <>
-      <div className="fixed inset-0 -z-10" style={{ background: 'var(--sky)' }} />
+      <div className="fixed inset-0 -z-10 overflow-hidden" style={{ background: 'var(--sky)' }}><Drum className="absolute left-1/2 top-[-60px] w-[min(560px,120vw)] -translate-x-1/2 opacity-[.13]" /></div>
       <div key={route.page} className="enter">
         {route.page === 'home' && <Home />}{route.page === 'modes' && <Modes />}{route.page === 'solo' && <SoloSetup />}{route.page === 'local' && <LocalSetup />}
-        {route.page === 'create' && <CreateRoom />}{route.page === 'join' && <JoinRoom key={route.code} code={route.code} />}{route.page === 'guide' && <Guide />}{route.page === 'about' && <About />}{route.page === 'history' && <HistoryPage />}{route.page === 'g' && <GameSetup key={route.game} game={route.game} />}
+        {route.page === 'create' && <CreateRoom />}{route.page === 'join' && <JoinRoom key={route.code} code={route.code} />}{route.page === 'guide' && <Guide />}{route.page === 'about' && <About />}{route.page === 'history' && <HistoryPage />}{route.page === 'account' && <AccountPage />}{route.page === 'g' && <GameSetup key={route.game} game={route.game} />}
       </div>
       {route.page === 'play' && <LocalPlay />}{route.page === 'room' && <OnlineRoom />}{route.page === 'gplay' && <LocalGame />}{route.page === 'table' && <OnlineTable />}
       {settingsOpen && <SettingsModal />}
